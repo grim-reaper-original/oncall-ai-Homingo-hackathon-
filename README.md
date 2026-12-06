@@ -45,21 +45,38 @@ Rows:
 - **baseline**: log triage only, no LLM; it names the deepest traceback frame in `src/`.
 - **heuristic: last-deploy file**: blames the first file in the deploy diff, no LLM.
 - **heuristic: rollback**: reverse-applies the deploy diff with `patch -R` in a sandbox; a diff that does not reverse-apply cleanly counts as not fixed.
-- **anthropic**: the LLM agent with all context.
-- **anthropic (no deploy diff)**: the same agent with the deploy diff withheld (ablation).
+- **LLM agent**: `--backend claudecode` (Claude Code print mode, no API key needed) or `--backend anthropic` (Messages API key), with all context.
+- **LLM agent, no deploy diff**: the same agent with the deploy diff withheld (ablation, `--no-diff`).
 
 ```
 pip install pytest
 python bench.py --backend baseline             # no LLM
 python bench.py --backend heuristic            # no LLM: last-deploy file and rollback
-export ANTHROPIC_API_KEY=...                   # then:
-python bench.py --backend anthropic
-python bench.py --backend anthropic --no-diff  # ablation: no deploy diff
+python bench.py --backend claudecode           # LLM via Claude Code print mode (`claude` on PATH or ONCALL_CLAUDE_BIN)
+python bench.py --backend claudecode --no-diff # ablation: no deploy diff
+# or, with an API key: export ANTHROPIC_API_KEY=... and use --backend anthropic
 python bench.py --table                        # writes RESULTS.md from every results/*.json
 ```
 `--runs N` repeats every incident N times; counts are then out of 8 x N.
 
 All numbers are in [`RESULTS.md`](RESULTS.md), generated from `results/*.json`.
+
+## Results
+
+One run of each row on the 8 incidents (full per-incident tables in [`RESULTS.md`](RESULTS.md), generated from `results/*.json`):
+
+| Approach | Localised | Verified fix | Regression guards pass |
+|---|---|---|---|
+| Log triage only (no LLM) | 6/8 | 0/8 | 0/8 |
+| Blame the last-deploy file (no LLM) | 7/8 | 0/8 | 0/8 |
+| Roll back the last deploy (no LLM) | n/a | 2/8 | 2/8 |
+| LLM agent, with deploy diff (claude-opus-5-5) | 8/8 | 8/8 | 7/8 |
+| LLM agent, no deploy diff (claude-opus-5-5) | 8/8 | 8/8 | 7/8 |
+
+- **How the LLM rows were run:** `--backend claudecode`, i.e. Claude Code print mode (`claude -p --output-format json`, Claude Code 2.1.337) on a Claude subscription login, with no tools, no MCP servers, no settings and an empty working directory, so the model can only return the JSON reply. Model: `claude-opus-5-5` (Claude Code's default). Claude Code also made small auxiliary calls with `claude-haiku-5-5`; those are not the answers and are not counted below.
+- **Measured wall-clock time** of one full run: 33 s with the deploy diff, 30 s without it. Tokens of the answering model: 29,239 in / 2,608 out with the diff, 28,128 in / 2,415 out without it.
+- **Regression guards at work:** in both LLM runs, the fix for 02_empty_window_zero_div was verified (the visible test went red to green) but failed a regression guard the agent never saw, so it is not counted as a guarded fix.
+- The `anthropic` backend (Messages API key) produced no results here: no API key was available.
 
 ## Benchmark limits
 
@@ -67,6 +84,9 @@ All numbers are in [`RESULTS.md`](RESULTS.md), generated from `results/*.json`.
 - The visible regression tests describe the expected behaviour (for example `test_coupon_is_optional`), which a real 3 AM incident would not come with.
 - The deploy diff names the root-cause file in 7 of 8 incidents (the *last-deploy file* row measures this), and reversing it fixes 2 of 8 (the *rollback* row). That is why the no-diff ablation and the heuristic rows exist: the LLM result should be read against them.
 - The regression guards already pass on the unfixed code in 5 of 8 incidents; they detect fixes that break other behaviour, not fixes that miss the bug.
+- The LLM scored the same with and without the deploy diff (8/8 and 8/8 verified), so for this model the benchmark is saturated: it cannot separate a stronger agent from a weaker one. Harder incidents are needed for that.
+- In `06_pool_exhausted` the log also contains earlier SQL-error tracebacks through `repo.py`, so the right file is visible in the log even though the final traceback points at `db.py`.
+- Each row is a single run; `--runs N` measures run-to-run variation, which was not done here.
 
 ## Tests
 

@@ -143,7 +143,7 @@ def test_claudecode_backend_parses_reply_and_renders_history(monkeypatch, tmp_pa
     calls = []
     reply = {"type": "result", "is_error": False, "result": '{"edits": []}', "stop_reason": "end_turn",
              "usage": {"input_tokens": 3, "cache_creation_input_tokens": 100, "cache_read_input_tokens": 7, "output_tokens": 9},
-             "modelUsage": {"claude-test-1": {}}}
+             "modelUsage": {"claude-aux-0": {"outputTokens": 21}, "claude-test-1": {"outputTokens": 9}}}
 
     def fake_run(cmd, input, cwd, **kw):
         calls.append((cmd, input, cwd))
@@ -158,6 +158,7 @@ def test_claudecode_backend_parses_reply_and_renders_history(monkeypatch, tmp_pa
     assert agent.parse_reply(text) == {"edits": []}
     assert usage == {"input_tokens": 110, "output_tokens": 9, "stop_reason": "end_turn"}
     assert be.name == "claudecode (claude-test-1)"
+    assert be.aux_models == ["claude-aux-0"]
     cmd, prompt, cwd = calls[0]
     assert cmd[:4] == ["/bin/claude-stub", "-p", "--output-format", "json"]
     assert cmd[cmd.index("--tools") + 1] == "" and cmd[cmd.index("--system-prompt") + 1] == "SYS"

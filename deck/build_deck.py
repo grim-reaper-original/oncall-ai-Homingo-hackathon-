@@ -111,6 +111,16 @@ note_lines = ["Bugs, one per incident: percentage used as a fraction, average ov
 if "heuristic-last-deploy" in results and "heuristic-rollback" in results:
     note_lines.append(f"The deploy diff names the root-cause file in {count('heuristic-last-deploy', 'localised')} incidents and rolling it "
                       f"back fixes {count('heuristic-rollback', 'verified')}, so the LLM rows should be read against those rows.")
+caught = {name: sorted({x["incident"][:2] for x in results.get(name, {}).get("rows", []) if x["verified"] and not x["guards_pass"]})
+          for name in (LLM, LLM + "-nodiff") if name in results}
+groups = {}
+for name, inc in caught.items():
+    if inc:
+        groups.setdefault(tuple(inc), []).append("without" if name.endswith("nodiff") else "with")
+for inc, settings in groups.items():
+    where = "In both LLM runs" if len(settings) == 2 else f"{settings[0].capitalize()} the deploy diff"
+    note_lines.append(f"{where}, the regression guards rejected the verified fix for incident {', '.join(inc)}: "
+                      "it passed the visible test but failed a guard the agent never saw.")
 note_lines.append("Verified = the test failed before the fix and passes after it. Regression guards = tests the agent never sees, run on "
                   "verified fixes; they check that the fix breaks no other behaviour.")
 nb = s.shapes.add_textbox(Inches(0.8), Inches(2.0 + 0.45 * len(rows) + 0.25), Inches(11.7), Inches(1.8)).text_frame
@@ -161,6 +171,7 @@ if no_diff:
 nodiff_named = rows_06(LLM + "-nodiff") and all(x["predicted_file"] == TRUTH_06 for x in rows_06(LLM + "-nodiff"))
 if no_diff and nodiff_named:
     title = "The hard case: the stack trace points at the wrong file"
+    bullets.append("Caveat: the same log also holds earlier SQL-error tracebacks through repo.py, so the evidence is there to read.")
 else:
     title = "Incident 06: what the sandbox check catches"
     bullets.append("Whatever the model claims, a fix is reported only if the test failed before it and passes after it, "

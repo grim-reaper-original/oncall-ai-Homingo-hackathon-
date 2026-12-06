@@ -149,9 +149,11 @@ def table() -> str:
     return "\n".join(lines)
 
 
-def write(name: str, label: str, rows: list[dict], runs: int, wall: float | None = None) -> None:
+def write(name: str, label: str, rows: list[dict], runs: int, wall: float | None = None, aux: list | None = None) -> None:
     OUT.mkdir(exist_ok=True)
     d = {"backend": label, "runs": runs, "rows": rows}
+    if aux:
+        d["auxiliary_models"] = aux  # claudecode: models Claude Code used for its own small calls, not for the answers
     if wall is not None:
         d["wall_seconds"] = round(wall, 1)
     (OUT / f"{name}.json").write_text(json.dumps(d, indent=2) + "\n")
@@ -206,9 +208,9 @@ def main():
             rows.append(r)
             label = be.name + suffix  # the claudecode label names the model only after its first reply
             show(r)
-            write(name, label, rows, a.runs)  # after every incident, so a crash keeps what was measured
+            write(name, label, rows, a.runs, aux=getattr(be, "aux_models", None))  # after every incident
     wall = time.time() - t0
-    write(name, label, rows, a.runs, wall=wall)
+    write(name, label, rows, a.runs, wall=wall, aux=getattr(be, "aux_models", None))
     print(f"\n{label}: localised {frac(rows, 'localised')}, verified {frac(rows, 'verified')}, "
           f"regression guards {frac(rows, 'guards_pass')}; wall clock {wall:.0f} s")
 

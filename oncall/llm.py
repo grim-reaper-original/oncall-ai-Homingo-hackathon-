@@ -112,6 +112,7 @@ class ClaudeCodeBackend(Backend):
         self.model = model or os.environ.get("ONCALL_MODEL")
         self.timeout, self.run = timeout, run
         self.models: list[str] = []
+        self.aux_models: list[str] = []  # Claude Code's own auxiliary calls; not the model that answered
         self.name = "claudecode"
 
     def _call(self, system: str, prompt: str) -> dict:
@@ -145,12 +146,20 @@ class ClaudeCodeBackend(Backend):
                 time.sleep(15)
                 continue
             raise RuntimeError(f"claude -p failed: {msg[:500]}")
-        for m in data.get("modelUsage") or {}:
+        u = data.get("usage") or {}
+        # modelUsage also lists models Claude Code uses for its own small auxiliary calls. The reply comes from the
+        # model whose output tokens match the top-level usage; the label names that model only.
+        mu = data.get("modelUsage") or {}
+        main = [m for m, v in mu.items() if v.get("outputTokens") == u.get("output_tokens")] or \
+               sorted(mu, key=lambda m: -(mu[m].get("outputTokens") or 0))[:1]
+        for m in main:
             if m not in self.models:
                 self.models.append(m)
+        for m in mu:
+            if m not in main and m not in self.aux_models:
+                self.aux_models.append(m)
         if self.models:
             self.name = f"claudecode ({', '.join(self.models)})"
-        u = data.get("usage") or {}
         usage = {"input_tokens": u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
                  + u.get("cache_read_input_tokens", 0),
                  "output_tokens": u.get("output_tokens", 0), "stop_reason": data.get("stop_reason")}
