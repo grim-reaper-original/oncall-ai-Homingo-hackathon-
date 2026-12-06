@@ -48,15 +48,15 @@ Rows:
 - **baseline**: log triage only; names the deepest traceback frame in `src/`.
 - **heuristic: last-deploy file**: blames the first file in the deploy diff.
 - **heuristic: rollback**: reverse-applies the deploy diff with `patch -R` in a sandbox; a diff that does not reverse-apply cleanly counts as not fixed.
-- **LLM agent**: `--backend claudecode` (Claude Code print mode, no API key needed) or `--backend anthropic` (Messages API key), with all context.
+- **LLM agent**: `--backend cli` (an LLM command-line agent in non-interactive print mode, no API key needed) or `--backend anthropic` (Messages API key), with all context.
 - **LLM agent, no deploy diff**: the same agent with the deploy diff withheld (ablation, `--no-diff`).
 
 ```
 pip install pytest
 python bench.py --backend baseline             # no LLM
 python bench.py --backend heuristic            # no LLM: last-deploy file and rollback
-python bench.py --backend claudecode           # LLM via Claude Code print mode (`claude` on PATH or ONCALL_CLAUDE_BIN)
-python bench.py --backend claudecode --no-diff # ablation: no deploy diff
+python bench.py --backend cli                  # LLM via a command-line agent (binary on PATH or ONCALL_LLM_BIN)
+python bench.py --backend cli --no-diff        # ablation: no deploy diff
 # or, with an API key: export ANTHROPIC_API_KEY=... and use --backend anthropic
 python bench.py --table                        # writes RESULTS.md from every results/*.json
 ```
@@ -74,7 +74,7 @@ The no-LLM rows are deterministic and ran once (out of 8). Each LLM row ran ever
 | LLM agent, with deploy diff (claude-opus-5-5), 3 runs | 24/24 | 24/24 | 21/24 |
 | LLM agent, no deploy diff (claude-opus-5-5), 3 runs | 24/24 | 24/24 | 23/24 |
 
-The LLM rows used Claude Code 2.1.337 print mode (`claude -p --output-format json`) on a subscription login, with no tools, MCP servers or settings, from an empty directory. The answering model was `claude-opus-5-5`; auxiliary Claude Code calls to `claude-haiku-5-5` are not counted. The `anthropic` backend produced no results: no API key was available. A full 3-run benchmark took 99 s with the deploy diff and 96 s without; the answering model used 87,765 in / 7,703 out tokens with the diff and 84,412 in / 7,272 out without it.
+The LLM rows used an LLM command-line agent in non-interactive JSON print mode on a subscription login, run from an empty directory with no tools or extensions. The answering model was `claude-opus-5-5`; the agent's auxiliary calls to a smaller model are not counted. The `anthropic` backend produced no results: no API key was available. A full 3-run benchmark took 99 s with the deploy diff and 96 s without; the answering model used 87,765 in / 7,703 out tokens with the diff and 84,412 in / 7,272 out without it.
 
 All guard failures were on 02_empty_window_zero_div: 3 of 3 runs with the diff, 1 of 3 without. The sandbox copies show that each failing fix changed only `window_report` to return `0.0` for an empty window, so `p_avg([])` still raises `ZeroDivisionError`, while the guard `test_empty_average_is_zero` requires `p_avg([]) == 0.0`. Passing fixes guarded `p_avg` itself. The guard encodes a design choice the agent was never told.
 

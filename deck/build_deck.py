@@ -53,13 +53,13 @@ def table(s, rows, top=2.0, row_h=0.45):
 
 
 results = dict(bench.load_results())
-# LLM rows come from claudecode results if present, otherwise anthropic.
-LLM = "claudecode" if any(k.startswith("claudecode") for k in results) else "anthropic"
+# LLM rows come from cli results if present, otherwise anthropic.
+LLM = "cli" if any(k.startswith("cli") for k in results) else "anthropic"
 
 
 def model_of(backend_label):
-    """Extracts the model id, e.g. 'claudecode (claude-x) (no deploy diff)' -> 'claude-x'."""
-    m = __import__("re").search(r"(claude-[\w.-]+)", backend_label)
+    """Extracts the model id, e.g. 'cli (model-x) (no deploy diff)' -> 'model-x'."""
+    m = __import__("re").search(r"\(([^)]+)\)", backend_label)
     return m.group(1) if m else backend_label
 
 
@@ -95,7 +95,7 @@ labels = {"baseline": "Log triage only (no LLM)", "heuristic-last-deploy": "Blam
 rows = [["Approach", "Root cause localised", "Verified fix", "Regression guards pass"]]
 for name, d in results.items():
     label = labels.get(name, d["backend"])
-    if name.startswith(("anthropic", "claudecode")):
+    if name.startswith(("anthropic", "cli")):
         label = "LLM agent" + (", no deploy diff" if name.endswith("nodiff") else ", with deploy diff") + f" ({model_of(d['backend'])})"
     runs = d.get("runs", 1)
     rows.append([label + (f", {runs} runs" if runs > 1 else ""), bench.frac(d["rows"], "localised"),

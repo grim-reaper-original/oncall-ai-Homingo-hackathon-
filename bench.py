@@ -27,7 +27,7 @@ from oncall import agent, llm, sandbox
 ROOT = Path(__file__).parent
 INC = ROOT / "incidents"
 OUT = ROOT / "results"
-ORDER = ["baseline", "heuristic-last-deploy", "heuristic-rollback", "anthropic", "anthropic-nodiff", "claudecode", "claudecode-nodiff"]
+ORDER = ["baseline", "heuristic-last-deploy", "heuristic-rollback", "anthropic", "anthropic-nodiff", "cli", "cli-nodiff"]
 
 
 def incidents() -> list[Path]:
@@ -153,7 +153,7 @@ def write(name: str, label: str, rows: list[dict], runs: int, wall: float | None
     OUT.mkdir(exist_ok=True)
     d = {"backend": label, "runs": runs, "rows": rows}
     if aux:
-        d["auxiliary_models"] = aux  # models Claude Code used for its own calls, not for answers
+        d["auxiliary_models"] = aux  # models the LLM CLI used for its own calls, not for answers
     if wall is not None:
         d["wall_seconds"] = round(wall, 1)
     (OUT / f"{name}.json").write_text(json.dumps(d, indent=2) + "\n")
@@ -166,7 +166,7 @@ def show(r: dict) -> None:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backend", choices=["anthropic", "claudecode", "baseline", "heuristic"])
+    ap.add_argument("--backend", choices=["anthropic", "cli", "baseline", "heuristic"])
     ap.add_argument("--no-diff", action="store_true", help="withhold the deploy diff from the LLM (ablation)")
     ap.add_argument("--runs", type=int, default=1, help="repeat every incident N times (counts are out of 8 x N)")
     ap.add_argument("--table", action="store_true")
@@ -206,7 +206,7 @@ def main():
                 print(f"{p.name:<30} ERROR: {e}", flush=True)
             r["run"] = run
             rows.append(r)
-            label = be.name + suffix  # the claudecode label gets the model name after the first reply
+            label = be.name + suffix  # the cli label gets the model name after the first reply
             show(r)
             write(name, label, rows, a.runs, aux=getattr(be, "aux_models", None))  # after every incident
     wall = time.time() - t0

@@ -1,11 +1,11 @@
 # Demo video shot list (90 seconds)
 
-Terminal screen recording with a large font. The LLM runs through a Claude Code login, with no API key:
-`export ONCALL_CLAUDE_BIN=~/.vscode/extensions/anthropic.claude-code-2.1.337-linux-x64/resources/native-binary/claude`
-(or `claude` on PATH).
+Terminal screen recording with a large font. The LLM runs through a command-line agent on a subscription login, with no API key:
+`export ONCALL_LLM_BIN=<path to the agent binary>`
+(or the binary on PATH).
 
-**Command for incident 06.** The no-diff benchmark run verified incident 06 (`results/claudecode-nodiff.json`), so the recording uses the no-diff run, where the root cause is found without the deploy diff:
-`ONCALL_NO_DIFF=1 python -m oncall investigate incidents/06_pool_exhausted --backend claudecode`
+**Command for incident 06.** The no-diff benchmark run verified incident 06 (`results/cli-nodiff.json`), so the recording uses the no-diff run, where the root cause is found without the deploy diff:
+`ONCALL_NO_DIFF=1 python -m oncall investigate incidents/06_pool_exhausted --backend cli`
 
 Each live run is a fresh model call. A dry run comes before recording. If the recorded take differs from the benchmark, the video states the difference or the take is re-recorded.
 

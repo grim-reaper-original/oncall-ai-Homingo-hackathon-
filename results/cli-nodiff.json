@@ -1,5 +1,5 @@
 {
-  "backend": "claudecode (claude-opus-5-5) (no deploy diff)",
+  "backend": "cli (claude-opus-5-5) (no deploy diff)",
   "runs": 3,
   "rows": [
     {

@@ -1,4 +1,4 @@
-"""LLM backends: `anthropic` and `claudecode` call a model; `baseline` and `oracle` are for evaluation and tests."""
+"""LLM backends: `anthropic` and `cli` call a model; `baseline` and `oracle` are for evaluation and tests."""
 from __future__ import annotations
 
 import json
@@ -83,7 +83,7 @@ class OracleBackend(Backend):
 
 
 def render_history(messages: list[dict]) -> str:
-    """Claude Code print mode takes one prompt, so a multi-turn retry history is rendered into a single text."""
+    """The CLI print mode takes one prompt, so a multi-turn retry history is rendered into a single text."""
     def text(content):
         if isinstance(content, str):
             return content
@@ -97,20 +97,20 @@ def render_history(messages: list[dict]) -> str:
     return "\n".join(parts)
 
 
-class ClaudeCodeBackend(Backend):
-    """Runs `claude -p` with no tools, MCP servers, settings or session, from an empty temp dir; env ONCALL_CLAUDE_BIN, ONCALL_MODEL."""
+class CliBackend(Backend):
+    """Runs an LLM command-line agent in non-interactive JSON print mode with no tools, MCP servers, settings or session, from an empty temp dir; env ONCALL_LLM_BIN, ONCALL_MODEL."""
     TRANSIENT = ("overloaded", "529", "500", "502", "503", "timed out", "ECONNRESET", "network")
     LIMIT = ("usage limit", "rate limit", "limit reached", "limit will reset", "out of extra usage")
 
     def __init__(self, model: str | None = None, timeout: int = 900, run=subprocess.run):
-        self.bin = os.environ.get("ONCALL_CLAUDE_BIN") or shutil.which("claude")
+        self.bin = os.environ.get("ONCALL_LLM_BIN") or shutil.which("claude")
         if not self.bin:
-            raise SystemExit("`claude` not found: install Claude Code or set ONCALL_CLAUDE_BIN to its binary.")
+            raise SystemExit("LLM CLI binary not found: set ONCALL_LLM_BIN to its path or put it on PATH.")
         self.model = model or os.environ.get("ONCALL_MODEL")
         self.timeout, self.run = timeout, run
         self.models: list[str] = []
-        self.aux_models: list[str] = []  # Claude Code's own auxiliary calls; not the model that answered
-        self.name = "claudecode"
+        self.aux_models: list[str] = []  # the CLI's own auxiliary calls; not the model that answered
+        self.name = "cli"
 
     def _call(self, system: str, prompt: str) -> dict:
         cmd = [self.bin, "-p", "--output-format", "json", "--tools", "", "--system-prompt", system,
@@ -133,16 +133,16 @@ class ClaudeCodeBackend(Backend):
             try:
                 data = self._call(system, prompt)
             except subprocess.TimeoutExpired:
-                data = {"is_error": True, "result": f"claude -p timed out after {self.timeout}s"}
+                data = {"is_error": True, "result": f"LLM CLI timed out after {self.timeout}s"}
             if not data.get("is_error"):
                 break
             msg = str(data.get("result") or data.get("subtype") or "unknown error")
             if any(k in msg.lower() for k in self.LIMIT):
-                raise SystemExit(f"Claude Code usage limit, stopping: {msg}")
+                raise SystemExit(f"LLM CLI usage limit, stopping: {msg}")
             if attempt == 0 and any(k.lower() in msg.lower() for k in self.TRANSIENT):
                 time.sleep(15)
                 continue
-            raise RuntimeError(f"claude -p failed: {msg[:500]}")
+            raise RuntimeError(f"LLM CLI failed: {msg[:500]}")
         u = data.get("usage") or {}
         # The answering model is the one whose output tokens match the top-level usage; others are auxiliary.
         mu = data.get("modelUsage") or {}
@@ -155,7 +155,7 @@ class ClaudeCodeBackend(Backend):
             if m not in main and m not in self.aux_models:
                 self.aux_models.append(m)
         if self.models:
-            self.name = f"claudecode ({', '.join(self.models)})"
+            self.name = f"cli ({', '.join(self.models)})"
         usage = {"input_tokens": u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
                  + u.get("cache_read_input_tokens", 0),
                  "output_tokens": u.get("output_tokens", 0), "stop_reason": data.get("stop_reason")}
@@ -167,6 +167,6 @@ def make_backend(name: str):
         return BaselineBackend()
     if name == "anthropic":
         return AnthropicBackend()
-    if name == "claudecode":
-        return ClaudeCodeBackend()
+    if name == "cli":
+        return CliBackend()
     raise SystemExit(f"unknown backend {name!r}")
