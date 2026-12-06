@@ -39,7 +39,7 @@ In `06_pool_exhausted` the traceback ends in `db.py`, but the bug is in `repo.py
 Scored on:
 - **localised**: named the true root-cause file;
 - **verified**: the regression test failed before the fix and passes after it (an incident that does not reproduce can never count as verified);
-- **regression guards**: run on verified fixes only; they check that the fix does not break other behaviour of the service.
+- **regression guards**: run on verified fixes only; they check behaviour the visible test does not cover, such as other callers and edge cases.
 
 Rows:
 - **baseline**: log triage only, no LLM; it names the deepest traceback frame in `src/`.
@@ -63,19 +63,20 @@ All numbers are in [`RESULTS.md`](RESULTS.md), generated from `results/*.json`.
 
 ## Results
 
-One run of each row on the 8 incidents (full per-incident tables in [`RESULTS.md`](RESULTS.md), generated from `results/*.json`):
+The no-LLM rows are deterministic and ran once (out of 8). Each LLM row ran every incident 3 times (out of 24). Full per-incident, per-run tables are in [`RESULTS.md`](RESULTS.md), generated from `results/*.json`:
 
 | Approach | Localised | Verified fix | Regression guards pass |
 |---|---|---|---|
 | Log triage only (no LLM) | 6/8 | 0/8 | 0/8 |
 | Blame the last-deploy file (no LLM) | 7/8 | 0/8 | 0/8 |
 | Roll back the last deploy (no LLM) | n/a | 2/8 | 2/8 |
-| LLM agent, with deploy diff (claude-opus-5-5) | 8/8 | 8/8 | 7/8 |
-| LLM agent, no deploy diff (claude-opus-5-5) | 8/8 | 8/8 | 7/8 |
+| LLM agent, with deploy diff (claude-opus-5-5), 3 runs | 24/24 | 24/24 | 21/24 |
+| LLM agent, no deploy diff (claude-opus-5-5), 3 runs | 24/24 | 24/24 | 23/24 |
 
 - **How the LLM rows were run:** `--backend claudecode`, i.e. Claude Code print mode (`claude -p --output-format json`, Claude Code 2.1.337) on a Claude subscription login, with no tools, no MCP servers, no settings and an empty working directory, so the model can only return the JSON reply. Model: `claude-opus-5-5` (Claude Code's default). Claude Code also made small auxiliary calls with `claude-haiku-5-5`; those are not the answers and are not counted below.
-- **Measured wall-clock time** of one full run: 33 s with the deploy diff, 30 s without it. Tokens of the answering model: 29,239 in / 2,608 out with the diff, 28,128 in / 2,415 out without it.
-- **Regression guards at work:** in both LLM runs, the fix for 02_empty_window_zero_div was verified (the visible test went red to green) but failed a regression guard the agent never saw, so it is not counted as a guarded fix.
+- **Measured wall-clock time** of one full 3-run benchmark: 99 s with the deploy diff, 96 s without it. Tokens of the answering model: 87,765 in / 7,703 out with the diff, 84,412 in / 7,272 out without it.
+- **Fixes that were verified but failed a regression guard:** with the deploy diff, 02_empty_window_zero_div in 3 of 3 runs; without it, 02_empty_window_zero_div in 1 of 3 runs.
+- **Why incident 02 failed its guard** (from the sandbox copies of these runs): every failing fix changed only `window_report` to return `0.0` for an empty window. That passes the visible test, but `p_avg([])` still raises `ZeroDivisionError`, and the guard `test_empty_average_is_zero` requires `p_avg([]) == 0.0`. The fixes that passed guarded `p_avg` itself. The guard encodes a design choice (fix the helper, not only its caller) that the agent was never told.
 - The `anthropic` backend (Messages API key) produced no results here: no API key was available.
 
 ## Benchmark limits
@@ -83,10 +84,10 @@ One run of each row on the 8 incidents (full per-incident tables in [`RESULTS.md
 - The incidents are synthetic and small: each service has one or two modules besides `server.py`. They are a smoke test, not a claim about real production systems.
 - The visible regression tests describe the expected behaviour (for example `test_coupon_is_optional`), which a real 3 AM incident would not come with.
 - The deploy diff names the root-cause file in 7 of 8 incidents (the *last-deploy file* row measures this), and reversing it fixes 2 of 8 (the *rollback* row). That is why the no-diff ablation and the heuristic rows exist: the LLM result should be read against them.
-- The regression guards already pass on the unfixed code in 5 of 8 incidents; they detect fixes that break other behaviour, not fixes that miss the bug.
-- The LLM scored the same with and without the deploy diff (8/8 and 8/8 verified), so for this model the benchmark is saturated: it cannot separate a stronger agent from a weaker one. Harder incidents are needed for that.
+- The regression guards already pass on the unfixed code in 5 of 8 incidents (03, 04, 06, 07, 08); there they only detect fixes that break other behaviour. In 01, 02 and 05 they also fail on the unfixed code, so they also check how the bug was fixed, which in 02 is a design choice (see Results).
+- The LLM localised and verified every incident in every run, with and without the deploy diff (24/24 and 24/24 verified). For this model the benchmark is saturated on those two measures; only the regression guards separate the runs, and only on incident 02. Harder incidents are needed to tell agents apart.
 - In `06_pool_exhausted` the log also contains earlier SQL-error tracebacks through `repo.py`, so the right file is visible in the log even though the final traceback points at `db.py`.
-- Each row is a single run; `--runs N` measures run-to-run variation, which was not done here.
+- 3 runs per LLM row is a small sample of run-to-run variation.
 
 ## Tests
 

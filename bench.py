@@ -8,7 +8,7 @@
   python bench.py --table                              # merge results/*.json into RESULTS.md
 
 Regression guards are the tests in each incident's hidden/ directory. The agent never sees them. They check
-that a fix does not break other behaviour of the service; they are run only on a verified fix.
+behaviour the visible test does not cover (other callers, edge cases); they are run only on a verified fix.
 """
 from __future__ import annotations
 
@@ -125,7 +125,7 @@ def table() -> str:
     lines = ["# Benchmark results", "",
              "8 synthetic incidents. *Localised* = named the true root-cause file. *Verified* = the regression test failed "
              "before the fix and passes after it. *Regression guards* = extra tests the agent never sees, run on verified "
-             "fixes only; they check that the fix does not break other behaviour of the service. With `--runs N` the "
+             "fixes only; they check behaviour the visible test does not cover (other callers, edge cases). With `--runs N` the "
              "counts are out of 8 x N. *n/a* = the row does not measure this.",
              "", "| Backend | Localised | Verified fix | Regression guards pass | Avg time per incident (s) | Avg tokens |",
              "|---|---|---|---|---|---|"]

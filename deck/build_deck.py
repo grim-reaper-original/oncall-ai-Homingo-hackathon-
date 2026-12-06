@@ -111,18 +111,22 @@ note_lines = ["Bugs, one per incident: percentage used as a fraction, average ov
 if "heuristic-last-deploy" in results and "heuristic-rollback" in results:
     note_lines.append(f"The deploy diff names the root-cause file in {count('heuristic-last-deploy', 'localised')} incidents and rolling it "
                       f"back fixes {count('heuristic-rollback', 'verified')}, so the LLM rows should be read against those rows.")
-caught = {name: sorted({x["incident"][:2] for x in results.get(name, {}).get("rows", []) if x["verified"] and not x["guards_pass"]})
-          for name in (LLM, LLM + "-nodiff") if name in results}
-groups = {}
-for name, inc in caught.items():
-    if inc:
-        groups.setdefault(tuple(inc), []).append("without" if name.endswith("nodiff") else "with")
-for inc, settings in groups.items():
-    where = "In both LLM runs" if len(settings) == 2 else f"{settings[0].capitalize()} the deploy diff"
-    note_lines.append(f"{where}, the regression guards rejected the verified fix for incident {', '.join(inc)}: "
-                      "it passed the visible test but failed a guard the agent never saw.")
+parts = []
+for name in (LLM, LLM + "-nodiff"):
+    if name not in results:
+        continue
+    d = results[name]
+    hits = {}
+    for x in d["rows"]:
+        if x["verified"] and not x["guards_pass"]:
+            hits[x["incident"][:2]] = hits.get(x["incident"][:2], 0) + 1
+    where = "without the deploy diff" if name.endswith("nodiff") else "with the deploy diff"
+    for inc, k in sorted(hits.items()):
+        parts.append(f"incident {inc} {where} in {k} of {d.get('runs', 1)} run{'s' if d.get('runs', 1) > 1 else ''}")
+if parts:
+    note_lines.append("Verified fixes rejected by a regression guard the agent never saw: " + "; ".join(parts) + ".")
 note_lines.append("Verified = the test failed before the fix and passes after it. Regression guards = tests the agent never sees, run on "
-                  "verified fixes; they check that the fix breaks no other behaviour.")
+                  "verified fixes; they check behaviour the visible test does not cover (other callers, edge cases).")
 nb = s.shapes.add_textbox(Inches(0.8), Inches(2.0 + 0.45 * len(rows) + 0.25), Inches(11.7), Inches(1.8)).text_frame
 nb.word_wrap = True
 for i, line in enumerate(note_lines):
