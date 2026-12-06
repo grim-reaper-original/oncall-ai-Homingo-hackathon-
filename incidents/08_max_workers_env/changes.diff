@@ -1,0 +1,4 @@
+--- a/deploy/env.prod
++++ b/deploy/env.prod
+@@ -3,0 +4 @@
++MAX_WORKERS=8

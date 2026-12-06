@@ -1,0 +1,5 @@
+{
+  "id": "01_negative_totals",
+  "title": "Checkout returns negative totals after discount refactor",
+  "root_cause_file": "src/svc/pricing.py"
+}

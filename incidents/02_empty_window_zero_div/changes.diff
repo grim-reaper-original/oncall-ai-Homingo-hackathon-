@@ -1,0 +1,7 @@
+--- a/src/svc/metrics.py
++++ b/src/svc/metrics.py
+@@ -1,4 +1,6 @@
+ def window_report(windows):
+-    return {name: round(p_avg(vals), 3) for name, vals in windows.items() if vals}
++    """Average per named window; windows may have no samples yet."""
++    return {name: round(p_avg(vals), 3) for name, vals in windows.items()}

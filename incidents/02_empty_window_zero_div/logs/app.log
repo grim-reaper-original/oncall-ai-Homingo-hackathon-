@@ -1,0 +1,82 @@
+2026-12-05 21:58:00 INFO    http GET /health 200 2ms
+2026-12-05 21:58:09 INFO    http GET /health 200 2ms
+2026-12-05 21:58:19 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:23 INFO    worker heartbeat ok
+2026-12-05 21:58:32 INFO    http POST /cart 200 55ms
+2026-12-05 21:58:39 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:45 ERROR   metrics dashboard refresh failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/metrics.py", line 7, in window_report
+    return {name: round(p_avg(vals), 3) for name, vals in windows.items()}
+  File "/app/src/svc/metrics.py", line 2, in p_avg
+    return sum(samples) / len(samples)
+ZeroDivisionError: division by zero
+2026-12-05 21:58:46 INFO    http GET /health 200 2ms
+2026-12-05 21:58:50 INFO    worker heartbeat ok
+2026-12-05 21:59:01 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:08 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:12 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:20 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:20 WARNING cache evicted 120 keys (memory pressure)
+2026-12-05 21:59:26 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:31 INFO    http GET /health 200 2ms
+2026-12-05 21:59:41 INFO    http POST /cart 200 55ms
+2026-12-05 21:59:45 ERROR   metrics dashboard refresh failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/metrics.py", line 7, in window_report
+    return {name: round(p_avg(vals), 3) for name, vals in windows.items()}
+  File "/app/src/svc/metrics.py", line 2, in p_avg
+    return sum(samples) / len(samples)
+ZeroDivisionError: division by zero
+2026-12-05 21:59:48 INFO    http POST /cart 200 55ms
+2026-12-05 21:59:56 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:00:03 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:07 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:13 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:22 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:28 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:38 INFO    http GET /catalog 200 21ms
+2026-12-05 22:00:45 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:45 ERROR   metrics dashboard refresh failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/metrics.py", line 7, in window_report
+    return {name: round(p_avg(vals), 3) for name, vals in windows.items()}
+  File "/app/src/svc/metrics.py", line 2, in p_avg
+    return sum(samples) / len(samples)
+ZeroDivisionError: division by zero
+2026-12-05 22:00:52 INFO    worker heartbeat ok
+2026-12-05 22:00:58 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:07 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:11 INFO    http GET /catalog 200 21ms
+2026-12-05 22:01:18 INFO    http GET /catalog 200 21ms
+2026-12-05 22:01:26 INFO    http POST /cart 200 55ms
+2026-12-05 22:01:33 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:42 INFO    worker heartbeat ok
+2026-12-05 22:01:45 ERROR   metrics dashboard refresh failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/metrics.py", line 7, in window_report
+    return {name: round(p_avg(vals), 3) for name, vals in windows.items()}
+  File "/app/src/svc/metrics.py", line 2, in p_avg
+    return sum(samples) / len(samples)
+ZeroDivisionError: division by zero
+2026-12-05 22:01:49 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:52 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:00 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:09 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:14 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:22 INFO    worker heartbeat ok
+2026-12-05 22:02:28 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:38 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:45 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:50 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:55 INFO    worker heartbeat ok
+2026-12-05 22:03:06 INFO    http POST /cart 200 55ms
+2026-12-05 22:03:12 INFO    http GET /orders 200 38ms

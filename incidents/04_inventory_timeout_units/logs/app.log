@@ -1,0 +1,77 @@
+2026-12-05 21:58:02 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:12 INFO    http GET /health 200 2ms
+2026-12-05 21:58:17 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:58:20 INFO    inventory p50=0.21s p95=0.35s p99=0.40s over last 24h (baseline)
+2026-12-05 21:58:21 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:28 INFO    http GET /health 200 2ms
+2026-12-05 21:58:39 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:58:40 ERROR   inventory call exceeded deadline (elapsed=0.31s, limit=0.05s) sku=SKU-4100
+2026-12-05 21:58:41 WARNING inventory retry 1/3 after deadline exceeded
+2026-12-05 21:58:42 INFO    http POST /cart 200 55ms
+2026-12-05 21:58:49 ERROR   inventory call exceeded deadline (elapsed=0.42s, limit=0.05s) sku=SKU-4101
+2026-12-05 21:58:53 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:58 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:58 ERROR   inventory call exceeded deadline (elapsed=0.27s, limit=0.05s) sku=SKU-4102
+2026-12-05 21:59:04 INFO    http POST /cart 200 55ms
+2026-12-05 21:59:07 ERROR   inventory call exceeded deadline (elapsed=0.36s, limit=0.05s) sku=SKU-4103
+2026-12-05 21:59:08 WARNING inventory retry 1/3 after deadline exceeded
+2026-12-05 21:59:12 INFO    http GET /health 200 2ms
+2026-12-05 21:59:16 ERROR   inventory call exceeded deadline (elapsed=0.39s, limit=0.05s) sku=SKU-4104
+2026-12-05 21:59:17 INFO    http GET /orders 200 38ms
+2026-12-05 21:59:25 ERROR   inventory call exceeded deadline (elapsed=0.31s, limit=0.05s) sku=SKU-4105
+2026-12-05 21:59:26 INFO    worker heartbeat ok
+2026-12-05 21:59:32 INFO    http POST /cart 200 55ms
+2026-12-05 21:59:34 ERROR   inventory call exceeded deadline (elapsed=0.42s, limit=0.05s) sku=SKU-4106
+2026-12-05 21:59:35 WARNING inventory retry 1/3 after deadline exceeded
+2026-12-05 21:59:40 INFO    http GET /orders 200 38ms
+2026-12-05 21:59:43 ERROR   inventory call exceeded deadline (elapsed=0.27s, limit=0.05s) sku=SKU-4107
+2026-12-05 21:59:50 INFO    http POST /cart 200 55ms
+2026-12-05 21:59:52 ERROR   inventory call exceeded deadline (elapsed=0.36s, limit=0.05s) sku=SKU-4108
+2026-12-05 21:59:54 INFO    worker heartbeat ok
+2026-12-05 22:00:01 ERROR   inventory call exceeded deadline (elapsed=0.39s, limit=0.05s) sku=SKU-4109
+2026-12-05 22:00:02 WARNING inventory retry 1/3 after deadline exceeded
+2026-12-05 22:00:03 INFO    http GET /health 200 2ms
+2026-12-05 22:00:10 ERROR   inventory call exceeded deadline (elapsed=0.31s, limit=0.05s) sku=SKU-4110
+2026-12-05 22:00:11 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:17 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:00:19 ERROR   inventory call exceeded deadline (elapsed=0.42s, limit=0.05s) sku=SKU-4111
+2026-12-05 22:00:21 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:28 ERROR   inventory call exceeded deadline (elapsed=0.27s, limit=0.05s) sku=SKU-4112
+2026-12-05 22:00:29 WARNING inventory retry 1/3 after deadline exceeded
+2026-12-05 22:00:30 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:30 WARNING db slow query 640ms (stock_levels)
+2026-12-05 22:00:34 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:37 ERROR   inventory call exceeded deadline (elapsed=0.36s, limit=0.05s) sku=SKU-4113
+2026-12-05 22:00:43 INFO    http GET /catalog 200 21ms
+2026-12-05 22:00:46 ERROR   inventory call exceeded deadline (elapsed=0.39s, limit=0.05s) sku=SKU-4114
+2026-12-05 22:00:50 INFO    http GET /health 200 2ms
+2026-12-05 22:00:55 ERROR   inventory call exceeded deadline (elapsed=0.31s, limit=0.05s) sku=SKU-4115
+2026-12-05 22:00:56 WARNING inventory retry 1/3 after deadline exceeded
+2026-12-05 22:01:00 INFO    http GET /catalog 200 21ms
+2026-12-05 22:01:04 ERROR   inventory call exceeded deadline (elapsed=0.42s, limit=0.05s) sku=SKU-4116
+2026-12-05 22:01:06 INFO    http POST /cart 200 55ms
+2026-12-05 22:01:12 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:13 ERROR   inventory call exceeded deadline (elapsed=0.27s, limit=0.05s) sku=SKU-4117
+2026-12-05 22:01:20 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:22 ERROR   inventory call exceeded deadline (elapsed=0.36s, limit=0.05s) sku=SKU-4118
+2026-12-05 22:01:23 WARNING inventory retry 1/3 after deadline exceeded
+2026-12-05 22:01:26 INFO    http POST /cart 200 55ms
+2026-12-05 22:01:31 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:31 ERROR   inventory call exceeded deadline (elapsed=0.39s, limit=0.05s) sku=SKU-4119
+2026-12-05 22:01:39 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:40 ERROR   inventory call exceeded deadline (elapsed=0.31s, limit=0.05s) sku=SKU-4120
+2026-12-05 22:01:44 INFO    http POST /cart 200 55ms
+2026-12-05 22:01:49 ERROR   inventory call exceeded deadline (elapsed=0.42s, limit=0.05s) sku=SKU-4121
+2026-12-05 22:01:50 WARNING inventory retry 1/3 after deadline exceeded
+2026-12-05 22:01:51 INFO    http GET /health 200 2ms
+2026-12-05 22:02:03 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:09 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:17 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:24 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:27 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:34 INFO    worker heartbeat ok
+2026-12-05 22:02:43 INFO    http GET /health 200 2ms
+2026-12-05 22:02:52 INFO    http GET /orders 200 38ms
+2026-12-05 22:02:57 INFO    worker heartbeat ok
+2026-12-05 22:03:02 INFO    http POST /cart 200 55ms
+2026-12-05 22:03:11 INFO    http POST /cart 200 55ms

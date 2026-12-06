@@ -1,0 +1,5 @@
+{
+  "id": "06_pool_exhausted",
+  "title": "Service returns 503 PoolExhausted until restart",
+  "root_cause_file": "src/svc/repo.py"
+}

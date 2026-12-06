@@ -1,0 +1,9 @@
+--- a/src/svc/auth.py
++++ b/src/svc/auth.py
+@@ -1,6 +1,6 @@
+-from datetime import datetime
++from datetime import datetime, timezone
+
+ def now() -> datetime:
+-    return datetime.utcnow()
++    return datetime.now(timezone.utc)

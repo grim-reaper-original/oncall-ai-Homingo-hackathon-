@@ -1,0 +1,207 @@
+2026-12-05 21:58:00 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:09 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:58:14 INFO    http GET /health 200 2ms
+2026-12-05 21:58:26 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:30 ERROR   repo query failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 12, in run_query
+    result = execute(conn, sql)
+  File "/app/src/svc/repo.py", line 6, in execute
+    raise RuntimeError("syntax error near BAD")
+RuntimeError: syntax error near BAD
+2026-12-05 21:58:31 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:37 INFO    worker heartbeat ok
+2026-12-05 21:58:42 INFO    http POST /cart 200 55ms
+2026-12-05 21:58:44 ERROR   repo query failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 12, in run_query
+    result = execute(conn, sql)
+  File "/app/src/svc/repo.py", line 6, in execute
+    raise RuntimeError("syntax error near BAD")
+RuntimeError: syntax error near BAD
+2026-12-05 21:58:52 INFO    http POST /cart 200 55ms
+2026-12-05 21:58:58 ERROR   repo query failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 12, in run_query
+    result = execute(conn, sql)
+  File "/app/src/svc/repo.py", line 6, in execute
+    raise RuntimeError("syntax error near BAD")
+RuntimeError: syntax error near BAD
+2026-12-05 21:59:01 INFO    http GET /orders 200 38ms
+2026-12-05 21:59:07 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:11 ERROR   repo query failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 12, in run_query
+    result = execute(conn, sql)
+  File "/app/src/svc/repo.py", line 6, in execute
+    raise RuntimeError("syntax error near BAD")
+RuntimeError: syntax error near BAD
+2026-12-05 21:59:15 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:18 INFO    http GET /health 200 2ms
+2026-12-05 21:59:24 ERROR   repo query failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 12, in run_query
+    result = execute(conn, sql)
+  File "/app/src/svc/repo.py", line 6, in execute
+    raise RuntimeError("syntax error near BAD")
+RuntimeError: syntax error near BAD
+2026-12-05 21:59:28 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:35 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 21:59:36 INFO    worker heartbeat ok
+2026-12-05 21:59:43 INFO    http POST /cart 200 55ms
+2026-12-05 21:59:46 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 21:59:50 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:55 INFO    http GET /health 200 2ms
+2026-12-05 21:59:57 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 21:59:59 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:08 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:00:09 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:16 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:19 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:00:20 INFO    worker heartbeat ok
+2026-12-05 22:00:30 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:00:32 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:36 INFO    worker heartbeat ok
+2026-12-05 22:00:41 INFO    http GET /health 200 2ms
+2026-12-05 22:00:41 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:00:49 INFO    http GET /catalog 200 21ms
+2026-12-05 22:00:52 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:00:57 INFO    worker heartbeat ok
+2026-12-05 22:01:03 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:03 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:01:13 INFO    http GET /catalog 200 21ms
+2026-12-05 22:01:14 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:01:21 INFO    worker heartbeat ok
+2026-12-05 22:01:23 INFO    http GET /catalog 200 21ms
+2026-12-05 22:01:25 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:01:32 INFO    worker heartbeat ok
+2026-12-05 22:01:36 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:01:41 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:46 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:47 ERROR   http GET /orders 503
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/repo.py", line 11, in run_query
+    conn = pool.acquire()
+  File "/app/src/svc/db.py", line 12, in acquire
+    raise PoolExhausted(f"pool exhausted ({self.in_use}/{self.size} in use)")
+svc.db.PoolExhausted: pool exhausted (5/5 in use)
+2026-12-05 22:01:55 INFO    http POST /cart 200 55ms
+2026-12-05 22:01:58 INFO    http GET /health 200 2ms
+2026-12-05 22:02:10 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:13 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:23 INFO    http GET /health 200 2ms
+2026-12-05 22:02:28 INFO    worker heartbeat ok
+2026-12-05 22:02:38 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:43 INFO    http GET /orders 200 38ms
+2026-12-05 22:02:48 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:58 INFO    http GET /orders 200 38ms
+2026-12-05 22:03:06 INFO    http GET /orders 200 38ms
+2026-12-05 22:03:08 INFO    http GET /catalog 200 21ms

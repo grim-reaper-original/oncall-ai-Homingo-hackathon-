@@ -1,0 +1,5 @@
+{
+  "id": "04_inventory_timeout_units",
+  "title": "Inventory lookups time out on nearly every call",
+  "root_cause_file": "src/svc/clients.py"
+}

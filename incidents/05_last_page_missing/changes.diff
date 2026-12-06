@@ -1,0 +1,6 @@
+--- a/src/svc/pagination.py
++++ b/src/svc/pagination.py
+@@ -1,4 +1,4 @@
+ def total_pages(total: int, per_page: int) -> int:
+-    return -(-total // per_page)
++    return total // per_page

@@ -1,0 +1,81 @@
+2026-12-05 21:58:02 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:09 INFO    worker heartbeat ok
+2026-12-05 21:58:19 INFO    worker heartbeat ok
+2026-12-05 21:58:25 INFO    worker heartbeat ok
+2026-12-05 21:58:31 INFO    http GET /health 200 2ms
+2026-12-05 21:58:40 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:43 INFO    http GET /health 200 2ms
+2026-12-05 21:58:50 ERROR   orders GET /orders?page=3 500 total=45
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/pagination.py", line 12, in get_page
+    raise PageNotFound(f"page {page} out of range (pages={pages})")
+svc.pagination.PageNotFound: page 3 out of range (pages=2)
+2026-12-05 21:58:51 INFO    http GET /health 200 2ms
+2026-12-05 21:58:57 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:06 ERROR   orders GET /orders?page=2 500 total=39
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/pagination.py", line 12, in get_page
+    raise PageNotFound(f"page {page} out of range (pages={pages})")
+svc.pagination.PageNotFound: page 2 out of range (pages=1)
+2026-12-05 21:59:07 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:14 INFO    http GET /health 200 2ms
+2026-12-05 21:59:17 INFO    http GET /orders 200 38ms
+2026-12-05 21:59:25 INFO    worker heartbeat ok
+2026-12-05 21:59:28 ERROR   orders GET /orders?page=6 500 total=113
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/pagination.py", line 12, in get_page
+    raise PageNotFound(f"page {page} out of range (pages={pages})")
+svc.pagination.PageNotFound: page 6 out of range (pages=5)
+2026-12-05 21:59:33 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:35 INFO    support ticket #5521: customer reports last few orders missing from history
+2026-12-05 21:59:41 INFO    http GET /orders 200 38ms
+2026-12-05 21:59:45 INFO    http GET /orders 200 38ms
+2026-12-05 21:59:56 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:00 ERROR   orders GET /orders?page=3 500 total=52
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/pagination.py", line 12, in get_page
+    raise PageNotFound(f"page {page} out of range (pages={pages})")
+svc.pagination.PageNotFound: page 3 out of range (pages=2)
+2026-12-05 22:00:02 INFO    http GET /catalog 200 21ms
+2026-12-05 22:00:07 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:13 INFO    http GET /health 200 2ms
+2026-12-05 22:00:21 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:28 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:36 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:45 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:50 ERROR   orders GET /orders?page=2 500 total=21
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/pagination.py", line 12, in get_page
+    raise PageNotFound(f"page {page} out of range (pages={pages})")
+svc.pagination.PageNotFound: page 2 out of range (pages=1)
+2026-12-05 22:00:53 INFO    worker heartbeat ok
+2026-12-05 22:00:56 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:03 INFO    worker heartbeat ok
+2026-12-05 22:01:11 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:18 INFO    http GET /health 200 2ms
+2026-12-05 22:01:24 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:32 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:39 INFO    http GET /health 200 2ms
+2026-12-05 22:01:48 INFO    http POST /cart 200 55ms
+2026-12-05 22:01:51 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:03 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:07 INFO    worker heartbeat ok
+2026-12-05 22:02:14 INFO    http GET /health 200 2ms
+2026-12-05 22:02:21 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:31 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:34 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:43 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:48 INFO    worker heartbeat ok
+2026-12-05 22:02:56 INFO    http GET /health 200 2ms
+2026-12-05 22:03:06 INFO    http GET /health 200 2ms
+2026-12-05 22:03:11 INFO    http POST /cart 200 55ms

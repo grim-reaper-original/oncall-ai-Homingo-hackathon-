@@ -1,0 +1,5 @@
+{
+  "id": "08_max_workers_env",
+  "title": "Worker pool fails to start after env var is set",
+  "root_cause_file": "src/svc/config.py"
+}

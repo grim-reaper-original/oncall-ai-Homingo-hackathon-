@@ -1,0 +1,81 @@
+2026-12-05 21:58:02 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:05 INFO    deploy env change: MAX_WORKERS=8 (was unset)
+2026-12-05 21:58:08 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:58:12 ERROR   worker failed to start worker pool
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/config.py", line 7, in worker_ids
+    return list(range(MAX_WORKERS))
+TypeError: 'str' object cannot be interpreted as an integer
+2026-12-05 21:58:19 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:21 INFO    http GET /health 200 2ms
+2026-12-05 21:58:29 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:36 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:40 ERROR   worker failed to start worker pool
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/config.py", line 7, in worker_ids
+    return list(range(MAX_WORKERS))
+TypeError: 'str' object cannot be interpreted as an integer
+2026-12-05 21:58:47 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:58:52 INFO    http GET /health 200 2ms
+2026-12-05 21:58:59 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:06 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:08 ERROR   worker failed to start worker pool
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/config.py", line 7, in worker_ids
+    return list(range(MAX_WORKERS))
+TypeError: 'str' object cannot be interpreted as an integer
+2026-12-05 21:59:11 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:17 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:25 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:36 INFO    http GET /health 200 2ms
+2026-12-05 21:59:36 ERROR   worker failed to start worker pool
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/config.py", line 7, in worker_ids
+    return list(range(MAX_WORKERS))
+TypeError: 'str' object cannot be interpreted as an integer
+2026-12-05 21:59:42 INFO    http POST /cart 200 55ms
+2026-12-05 21:59:48 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:57 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:00:04 INFO    http GET /health 200 2ms
+2026-12-05 22:00:04 ERROR   worker failed to start worker pool
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/config.py", line 7, in worker_ids
+    return list(range(MAX_WORKERS))
+TypeError: 'str' object cannot be interpreted as an integer
+2026-12-05 22:00:06 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:16 INFO    http GET /health 200 2ms
+2026-12-05 22:00:23 INFO    http GET /catalog 200 21ms
+2026-12-05 22:00:32 INFO    http GET /health 200 2ms
+2026-12-05 22:00:36 INFO    http GET /health 200 2ms
+2026-12-05 22:00:46 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:51 INFO    http GET /health 200 2ms
+2026-12-05 22:00:59 INFO    worker heartbeat ok
+2026-12-05 22:01:06 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:13 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:20 INFO    http GET /health 200 2ms
+2026-12-05 22:01:26 INFO    http GET /health 200 2ms
+2026-12-05 22:01:31 INFO    worker heartbeat ok
+2026-12-05 22:01:41 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:49 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:54 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:02 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:08 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:13 INFO    http GET /orders 200 38ms
+2026-12-05 22:02:19 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:31 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:38 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:45 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:51 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:55 INFO    http GET /catalog 200 21ms
+2026-12-05 22:03:02 INFO    http POST /cart 200 55ms
+2026-12-05 22:03:12 INFO    http POST /cart 200 55ms

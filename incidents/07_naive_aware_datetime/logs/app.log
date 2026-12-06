@@ -1,0 +1,88 @@
+2026-12-05 21:58:01 INFO    http POST /cart 200 55ms
+2026-12-05 21:58:12 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:58:14 INFO    http GET /health 200 2ms
+2026-12-05 21:58:20 INFO    deploy release 2026.12.05-3 live (python 3.12 upgrade, deprecation cleanup)
+2026-12-05 21:58:21 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:32 INFO    http POST /cart 200 55ms
+2026-12-05 21:58:35 ERROR   auth token check failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/auth.py", line 9, in is_expired
+    return token["expires_at"] < now()
+TypeError: can't compare offset-naive and offset-aware datetimes
+2026-12-05 21:58:39 INFO    http GET /health 200 2ms
+2026-12-05 21:58:42 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:52 INFO    http GET /health 200 2ms
+2026-12-05 21:58:52 ERROR   auth token check failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/auth.py", line 9, in is_expired
+    return token["expires_at"] < now()
+TypeError: can't compare offset-naive and offset-aware datetimes
+2026-12-05 21:58:56 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:03 INFO    http GET /orders 200 38ms
+2026-12-05 21:59:10 ERROR   auth token check failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/auth.py", line 9, in is_expired
+    return token["expires_at"] < now()
+TypeError: can't compare offset-naive and offset-aware datetimes
+2026-12-05 21:59:13 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:21 INFO    http GET /health 200 2ms
+2026-12-05 21:59:25 INFO    http GET /health 200 2ms
+2026-12-05 21:59:36 INFO    worker heartbeat ok
+2026-12-05 21:59:38 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:39 ERROR   auth token check failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/auth.py", line 9, in is_expired
+    return token["expires_at"] < now()
+TypeError: can't compare offset-naive and offset-aware datetimes
+2026-12-05 21:59:49 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:52 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:59 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:03 ERROR   auth token check failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/auth.py", line 9, in is_expired
+    return token["expires_at"] < now()
+TypeError: can't compare offset-naive and offset-aware datetimes
+2026-12-05 22:00:07 INFO    http GET /catalog 200 21ms
+2026-12-05 22:00:16 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:24 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:31 INFO    http GET /health 200 2ms
+2026-12-05 22:00:38 INFO    http POST /cart 200 55ms
+2026-12-05 22:00:40 ERROR   auth token check failed
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/auth.py", line 9, in is_expired
+    return token["expires_at"] < now()
+TypeError: can't compare offset-naive and offset-aware datetimes
+2026-12-05 22:00:42 INFO    worker heartbeat ok
+2026-12-05 22:00:52 INFO    http GET /health 200 2ms
+2026-12-05 22:01:00 INFO    http GET /catalog 200 21ms
+2026-12-05 22:01:04 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:13 INFO    http GET /health 200 2ms
+2026-12-05 22:01:16 INFO    worker heartbeat ok
+2026-12-05 22:01:23 INFO    http GET /catalog 200 21ms
+2026-12-05 22:01:31 INFO    http GET /catalog 200 21ms
+2026-12-05 22:01:42 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:47 INFO    http GET /catalog 200 21ms
+2026-12-05 22:01:54 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:01 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:07 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:13 INFO    http GET /orders 200 38ms
+2026-12-05 22:02:20 INFO    worker heartbeat ok
+2026-12-05 22:02:30 INFO    http GET /health 200 2ms
+2026-12-05 22:02:37 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:42 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:02:50 INFO    worker heartbeat ok
+2026-12-05 22:02:58 INFO    http POST /cart 200 55ms
+2026-12-05 22:03:01 INFO    http GET /health 200 2ms
+2026-12-05 22:03:11 INFO    http GET /catalog 200 21ms

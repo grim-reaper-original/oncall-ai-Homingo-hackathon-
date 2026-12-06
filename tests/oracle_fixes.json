@@ -1,0 +1,58 @@
+{
+  "01_negative_totals": [
+    {
+      "file": "src/svc/pricing.py",
+      "search": "(1 - percent)",
+      "replace": "(1 - percent / 100)"
+    }
+  ],
+  "02_empty_window_zero_div": [
+    {
+      "file": "src/svc/metrics.py",
+      "search": "    return sum(samples) / len(samples)",
+      "replace": "    if not samples:\n        return 0.0\n    return sum(samples) / len(samples)"
+    }
+  ],
+  "03_missing_coupon_keyerror": [
+    {
+      "file": "src/svc/checkout.py",
+      "search": "payload[\"coupon\"]",
+      "replace": "payload.get(\"coupon\")"
+    }
+  ],
+  "04_inventory_timeout_units": [
+    {
+      "file": "src/svc/clients.py",
+      "search": "INVENTORY_TIMEOUT_S = 0.05",
+      "replace": "INVENTORY_TIMEOUT_S = 0.5"
+    }
+  ],
+  "05_last_page_missing": [
+    {
+      "file": "src/svc/pagination.py",
+      "search": "return total // per_page",
+      "replace": "return -(-total // per_page)"
+    }
+  ],
+  "06_pool_exhausted": [
+    {
+      "file": "src/svc/repo.py",
+      "search": "    result = execute(conn, sql)\n    pool.release(conn)\n    return result",
+      "replace": "    try:\n        result = execute(conn, sql)\n    finally:\n        pool.release(conn)\n    return result"
+    }
+  ],
+  "07_naive_aware_datetime": [
+    {
+      "file": "src/svc/auth.py",
+      "search": "    return token[\"expires_at\"] < now()",
+      "replace": "    exp = token[\"expires_at\"]\n    if exp.tzinfo is None:\n        exp = exp.replace(tzinfo=timezone.utc)\n    return exp < now()"
+    }
+  ],
+  "08_max_workers_env": [
+    {
+      "file": "src/svc/config.py",
+      "search": "os.getenv(\"MAX_WORKERS\", 4)",
+      "replace": "int(os.getenv(\"MAX_WORKERS\", \"4\"))"
+    }
+  ]
+}

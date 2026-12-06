@@ -1,0 +1,10 @@
+--- a/src/svc/pricing.py
++++ b/src/svc/pricing.py
+@@ -1,7 +1,3 @@
+-def _pct(percent):
+-    return percent / 100
+-
+ def apply_discount(subtotal: float, percent: float) -> float:
+     """Return subtotal after a percentage discount (percent is 0-100)."""
+-    return round(subtotal * (1 - _pct(percent)), 2)
++    return round(subtotal * (1 - percent), 2)

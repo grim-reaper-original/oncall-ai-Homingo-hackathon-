@@ -1,0 +1,9 @@
+--- a/src/svc/checkout.py
++++ b/src/svc/checkout.py
+@@ -1,6 +1,7 @@
+ def parse_order(payload: dict) -> dict:
+     return {
+         "user": payload["user_id"],
+         "items": payload["items"],
++        "coupon": payload["coupon"],
+     }

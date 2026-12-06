@@ -1,0 +1,6 @@
+--- a/src/svc/clients.py
++++ b/src/svc/clients.py
+@@ -1,2 +1,2 @@
+-INVENTORY_TIMEOUT_MS = 500
++# Per-call deadline for the inventory service, in seconds.
++INVENTORY_TIMEOUT_S = 0.05

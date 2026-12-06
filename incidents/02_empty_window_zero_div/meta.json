@@ -1,0 +1,5 @@
+{
+  "id": "02_empty_window_zero_div",
+  "title": "Dashboard refresh crashes for newly created metric windows",
+  "root_cause_file": "src/svc/metrics.py"
+}

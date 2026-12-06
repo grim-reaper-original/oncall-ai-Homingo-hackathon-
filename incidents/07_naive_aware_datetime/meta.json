@@ -1,0 +1,5 @@
+{
+  "id": "07_naive_aware_datetime",
+  "title": "Logins fail with datetime comparison TypeError after release",
+  "root_cause_file": "src/svc/auth.py"
+}

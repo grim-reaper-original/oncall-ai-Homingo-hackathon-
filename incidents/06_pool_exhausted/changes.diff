@@ -1,0 +1,12 @@
+--- a/src/svc/repo.py
++++ b/src/svc/repo.py
+@@ -7,8 +7,6 @@
+ def run_query(pool: Pool, sql: str):
+     conn = pool.acquire()
+-    try:
+-        result = execute(conn, sql)
+-    finally:
+-        pool.release(conn)
++    result = execute(conn, sql)
++    pool.release(conn)
+     return result

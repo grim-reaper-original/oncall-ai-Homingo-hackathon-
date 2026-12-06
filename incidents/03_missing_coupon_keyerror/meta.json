@@ -1,0 +1,5 @@
+{
+  "id": "03_missing_coupon_keyerror",
+  "title": "Orders from new mobile client fail with KeyError",
+  "root_cause_file": "src/svc/checkout.py"
+}

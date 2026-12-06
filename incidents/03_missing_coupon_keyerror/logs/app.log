@@ -1,0 +1,95 @@
+2026-12-05 21:58:04 INFO    http GET /orders 200 38ms
+2026-12-05 21:58:08 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:18 INFO    http POST /cart 200 55ms
+2026-12-05 21:58:26 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:58:28 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:30 ERROR   checkout POST /order 500 client=mobile/2.4.0
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/checkout.py", line 5, in parse_order
+    "coupon": payload["coupon"],
+KeyError: 'coupon'
+2026-12-05 21:58:35 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:41 ERROR   checkout POST /order 500 client=mobile/2.4.0
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/checkout.py", line 5, in parse_order
+    "coupon": payload["coupon"],
+KeyError: 'coupon'
+2026-12-05 21:58:44 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:58:50 INFO    http GET /catalog 200 21ms
+2026-12-05 21:58:58 ERROR   checkout POST /order 500 client=mobile/2.4.0
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/checkout.py", line 5, in parse_order
+    "coupon": payload["coupon"],
+KeyError: 'coupon'
+2026-12-05 21:59:01 INFO    http GET /orders 200 38ms
+2026-12-05 21:59:07 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:10 INFO    deploy mobile client 2.4.0 rolled out to 25% of users
+2026-12-05 21:59:13 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:17 ERROR   checkout POST /order 500 client=mobile/2.4.0
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/checkout.py", line 5, in parse_order
+    "coupon": payload["coupon"],
+KeyError: 'coupon'
+2026-12-05 21:59:22 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 21:59:25 INFO    http GET /orders 200 38ms
+2026-12-05 21:59:30 ERROR   checkout POST /order 500 client=mobile/2.4.0
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/checkout.py", line 5, in parse_order
+    "coupon": payload["coupon"],
+KeyError: 'coupon'
+2026-12-05 21:59:32 INFO    worker heartbeat ok
+2026-12-05 21:59:41 INFO    http GET /catalog 200 21ms
+2026-12-05 21:59:45 INFO    worker heartbeat ok
+2026-12-05 21:59:52 INFO    worker heartbeat ok
+2026-12-05 21:59:58 ERROR   checkout POST /order 500 client=mobile/2.4.0
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/checkout.py", line 5, in parse_order
+    "coupon": payload["coupon"],
+KeyError: 'coupon'
+2026-12-05 22:00:03 INFO    http GET /orders 200 38ms
+2026-12-05 22:00:08 INFO    http GET /health 200 2ms
+2026-12-05 22:00:15 INFO    http GET /health 200 2ms
+2026-12-05 22:00:20 ERROR   checkout POST /order 500 client=mobile/2.4.0
+Traceback (most recent call last):
+  File "/app/src/svc/server.py", line 3, in handle
+    result = handler(request)
+  File "/app/src/svc/checkout.py", line 5, in parse_order
+    "coupon": payload["coupon"],
+KeyError: 'coupon'
+2026-12-05 22:00:24 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:00:30 INFO    worker heartbeat ok
+2026-12-05 22:00:37 INFO    worker heartbeat ok
+2026-12-05 22:00:46 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:00:51 INFO    http GET /catalog 200 21ms
+2026-12-05 22:00:57 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:02 INFO    http GET /health 200 2ms
+2026-12-05 22:01:12 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:18 INFO    http GET /orders 200 38ms
+2026-12-05 22:01:26 INFO    worker heartbeat ok
+2026-12-05 22:01:32 INFO    worker heartbeat ok
+2026-12-05 22:01:41 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:48 INFO    cache hit_ratio=0.93 evictions=0
+2026-12-05 22:01:55 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:01 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:06 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:17 INFO    http POST /cart 200 55ms
+2026-12-05 22:02:21 INFO    http GET /health 200 2ms
+2026-12-05 22:02:31 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:34 INFO    worker heartbeat ok
+2026-12-05 22:02:42 INFO    worker heartbeat ok
+2026-12-05 22:02:51 INFO    http GET /catalog 200 21ms
+2026-12-05 22:02:54 INFO    http GET /catalog 200 21ms
+2026-12-05 22:03:06 INFO    worker heartbeat ok
+2026-12-05 22:03:13 INFO    http GET /orders 200 38ms
