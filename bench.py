@@ -27,7 +27,7 @@ from oncall import agent, llm, sandbox
 ROOT = Path(__file__).parent
 INC = ROOT / "incidents"
 OUT = ROOT / "results"
-ORDER = ["baseline", "heuristic-last-deploy", "heuristic-rollback", "anthropic", "anthropic-nodiff"]
+ORDER = ["baseline", "heuristic-last-deploy", "heuristic-rollback", "anthropic", "anthropic-nodiff", "claudecode", "claudecode-nodiff"]
 
 
 def incidents() -> list[Path]:
@@ -164,7 +164,7 @@ def show(r: dict) -> None:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backend", choices=["anthropic", "baseline", "heuristic"])
+    ap.add_argument("--backend", choices=["anthropic", "claudecode", "baseline", "heuristic"])
     ap.add_argument("--no-diff", action="store_true", help="withhold the deploy diff from the LLM (ablation)")
     ap.add_argument("--runs", type=int, default=1, help="repeat every incident N times (counts are out of 8 x N)")
     ap.add_argument("--table", action="store_true")
@@ -192,7 +192,8 @@ def main():
         os.environ["ONCALL_NO_DIFF"] = "1"
     be = llm.make_backend(a.backend)
     name = a.backend + ("-nodiff" if a.no_diff else "")
-    label = be.name + (" (no deploy diff)" if a.no_diff else "")
+    suffix = " (no deploy diff)" if a.no_diff else ""
+    label = be.name + suffix
     t0, rows = time.time(), []
     for run in range(1, a.runs + 1):
         for p in incidents():
@@ -203,6 +204,7 @@ def main():
                 print(f"{p.name:<30} ERROR: {e}", flush=True)
             r["run"] = run
             rows.append(r)
+            label = be.name + suffix  # the claudecode label names the model only after its first reply
             show(r)
             write(name, label, rows, a.runs)  # after every incident, so a crash keeps what was measured
     wall = time.time() - t0

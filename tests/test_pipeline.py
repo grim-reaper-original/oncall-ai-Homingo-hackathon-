@@ -136,3 +136,46 @@ def test_regression_guards_mostly_pass_on_unfixed_code():
         if sandbox.run_tests(work, "hidden")[0]:
             passing.append(project.name[:2])
     assert passing == ["03", "04", "06", "07", "08"]
+
+
+def test_claudecode_backend_parses_reply_and_renders_history(monkeypatch, tmp_path):
+    import subprocess
+    calls = []
+    reply = {"type": "result", "is_error": False, "result": '{"edits": []}', "stop_reason": "end_turn",
+             "usage": {"input_tokens": 3, "cache_creation_input_tokens": 100, "cache_read_input_tokens": 7, "output_tokens": 9},
+             "modelUsage": {"claude-test-1": {}}}
+
+    def fake_run(cmd, input, cwd, **kw):
+        calls.append((cmd, input, cwd))
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(reply), stderr="")
+
+    monkeypatch.setenv("ONCALL_CLAUDE_BIN", "/bin/claude-stub")
+    be = llm.ClaudeCodeBackend(run=fake_run)
+    history = [{"role": "user", "content": "INCIDENT CONTEXT"},
+               {"role": "assistant", "content": '{"edits": [{"file": "src/x.py"}]}'},
+               {"role": "user", "content": "The fix was applied but the regression test still fails: AssertionError"}]
+    text, usage = be.complete("SYS", history)
+    assert agent.parse_reply(text) == {"edits": []}
+    assert usage == {"input_tokens": 110, "output_tokens": 9, "stop_reason": "end_turn"}
+    assert be.name == "claudecode (claude-test-1)"
+    cmd, prompt, cwd = calls[0]
+    assert cmd[:4] == ["/bin/claude-stub", "-p", "--output-format", "json"]
+    assert cmd[cmd.index("--tools") + 1] == "" and cmd[cmd.index("--system-prompt") + 1] == "SYS"
+    assert "--no-session-persistence" in cmd and "--strict-mcp-config" in cmd
+    order = [prompt.index(s) for s in ("INCIDENT CONTEXT", "=== ASSISTANT ===", '"src/x.py"', "still fails: AssertionError")]
+    assert order == sorted(order) and prompt.rstrip().endswith("ONLY the JSON object.")
+    assert cwd != str(ROOT) and not Path(cwd).exists()  # ran in an empty temp dir, removed afterwards
+
+
+def test_claudecode_backend_stops_on_usage_limit_and_retries_transient(monkeypatch):
+    import subprocess
+    monkeypatch.setenv("ONCALL_CLAUDE_BIN", "/bin/claude-stub")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    out = iter([{"is_error": True, "result": "API Error: 529 overloaded"},
+                {"is_error": False, "result": "{}", "usage": {}, "modelUsage": {}}])
+    be = llm.ClaudeCodeBackend(run=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, json.dumps(next(out)), ""))
+    assert be.complete("S", [{"role": "user", "content": "x"}])[0] == "{}"
+    be = llm.ClaudeCodeBackend(run=lambda cmd, **kw: subprocess.CompletedProcess(
+        cmd, 1, json.dumps({"is_error": True, "result": "Claude usage limit reached. Your limit will reset at 5pm"}), ""))
+    with pytest.raises(SystemExit, match="usage limit reached"):
+        be.complete("S", [{"role": "user", "content": "x"}])

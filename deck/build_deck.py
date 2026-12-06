@@ -54,6 +54,14 @@ def table(s, rows, top=2.0, row_h=0.45):
 
 
 results = dict(bench.load_results())
+# The LLM rows come from whichever real backend has results: claudecode (Claude Code print mode) or anthropic (API key).
+LLM = "claudecode" if any(k.startswith("claudecode") for k in results) else "anthropic"
+
+
+def model_of(backend_label):
+    """'anthropic:claude-x (no deploy diff)' or 'claudecode (claude-x) (no deploy diff)' -> 'claude-x'."""
+    m = __import__("re").search(r"(claude-[\w.-]+)", backend_label)
+    return m.group(1) if m else backend_label
 
 
 def count(name, key):
@@ -88,12 +96,12 @@ labels = {"baseline": "Log triage only (no LLM)", "heuristic-last-deploy": "Blam
 rows = [["Approach", "Root cause localised", "Verified fix", "Regression guards pass"]]
 for name, d in results.items():
     label = labels.get(name, d["backend"])
-    if name.startswith("anthropic"):
-        label = "LLM agent" + (", no deploy diff" if name.endswith("nodiff") else ", with deploy diff") + f" ({d['backend'].split(':', 1)[-1].split(' ')[0]})"
+    if name.startswith(("anthropic", "claudecode")):
+        label = "LLM agent" + (", no deploy diff" if name.endswith("nodiff") else ", with deploy diff") + f" ({model_of(d['backend'])})"
     runs = d.get("runs", 1)
     rows.append([label + (f", {runs} runs" if runs > 1 else ""), bench.frac(d["rows"], "localised"),
                  bench.frac(d["rows"], "verified"), bench.frac(d["rows"], "guards_pass")])
-for name in ("anthropic", "anthropic-nodiff"):
+for name in (LLM, LLM + "-nodiff"):
     if name not in results:
         warnings.append(f"results/{name}.json is missing: its row is not on the evidence slide")
 table(s, rows)
@@ -144,13 +152,13 @@ bullets = ["The service returns 503 PoolExhausted. The traceback ends in db.py; 
 if "baseline" in results:
     b = rows_06("baseline")[0]
     bullets.append(f"Log triage alone names {b['predicted_file'] or 'no file'}.")
-with_diff, no_diff = describe(rows_06("anthropic"), "With the deploy diff"), describe(rows_06("anthropic-nodiff"), "Without the deploy diff")
+with_diff, no_diff = describe(rows_06(LLM), "With the deploy diff"), describe(rows_06(LLM + "-nodiff"), "Without the deploy diff")
 if with_diff:
     diff_names = any(x["localised"] for x in rows_06("heuristic-last-deploy"))
     bullets.append(with_diff + (" The deploy diff itself touches repo.py, so with the diff this case is easy." if diff_names else ""))
 if no_diff:
     bullets.append(no_diff)
-nodiff_named = rows_06("anthropic-nodiff") and all(x["predicted_file"] == TRUTH_06 for x in rows_06("anthropic-nodiff"))
+nodiff_named = rows_06(LLM + "-nodiff") and all(x["predicted_file"] == TRUTH_06 for x in rows_06(LLM + "-nodiff"))
 if no_diff and nodiff_named:
     title = "The hard case: the stack trace points at the wrong file"
 else:
@@ -158,7 +166,7 @@ else:
     bullets.append("Whatever the model claims, a fix is reported only if the test failed before it and passes after it, "
                    "in a throwaway copy; tests, logs and ground truth cannot be edited.")
 if not no_diff:
-    warnings.append("results/anthropic-nodiff.json is missing: slide 5 has no LLM result for incident 06")
+    warnings.append(f"results/{LLM}-nodiff.json is missing: slide 5 has no LLM result for incident 06")
 slide(title, bullets, "Incident 06", size=20)
 
 # ---- slide 6: company potential -------------------------------------------------------------------------
