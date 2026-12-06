@@ -37,6 +37,12 @@ def score(project: Path, backend) -> dict:
     }
 
 
+def error_row(project: Path, e: Exception) -> dict:
+    return {"incident": project.name, "title": "", "localised": False, "predicted_file": None, "truth_file": "",
+            "reproduced": False, "verified": False, "hidden_pass": False, "attempts": 0, "seconds": 0,
+            "tokens_in": 0, "tokens_out": 0, "root_cause": "", "error": str(e)[:300]}
+
+
 def table() -> str:
     rows = ["# Benchmark results", "", "8 injected production incidents. *Localised* = named the true root-cause file. *Verified* = regression test goes red to green. "
             "*Hidden* = extra edge-case tests the agent never saw (guards against overfitting the visible test).", "",
@@ -66,12 +72,17 @@ def main():
         return
     be = llm.make_backend(a.backend)
     rows = []
+    OUT.mkdir(exist_ok=True)
     for p in sorted(INC.iterdir()):
-        r = score(p, be)
+        try:
+            r = score(p, be)
+        except Exception as e:  # one failed API call must not lose the other incidents
+            r = error_row(p, e)
+            print(f"{p.name:<30} ERROR: {e}", flush=True)
         rows.append(r)
         print(f"{r['incident']:<30} localised={r['localised']!s:<5} verified={r['verified']!s:<5} hidden={r['hidden_pass']!s:<5} attempts={r['attempts']} {r['seconds']}s", flush=True)
-    OUT.mkdir(exist_ok=True)
-    (OUT / f"{a.backend}.json").write_text(json.dumps({"backend": be.name, "rows": rows}, indent=2) + "\n")
+        # written after every incident, so a crash keeps what was measured
+        (OUT / f"{a.backend}.json").write_text(json.dumps({"backend": be.name, "rows": rows}, indent=2) + "\n")
     n = len(rows)
     print(f"\n{be.name}: localised {sum(r['localised'] for r in rows)}/{n}, verified {sum(r['verified'] for r in rows)}/{n}, hidden {sum(r['hidden_pass'] for r in rows)}/{n}")
 

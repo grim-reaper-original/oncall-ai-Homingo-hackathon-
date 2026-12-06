@@ -95,9 +95,15 @@ def investigate(project: Path, backend, max_attempts: int = 3, say=print, keep: 
 
     base = sandbox.copy_project(project)
     ok, out = sandbox.run_tests(base)
-    res.reproduced = not ok
+    # Reproduced only on a real assertion failure; a crash or a missing pytest does not count.
+    res.reproduced = (not ok) and " failed" in out
     res.test_before = out
-    say(f"[repro]  regression test {'FAILS as expected (incident reproduced)' if not ok else 'passes (could not reproduce)'}")
+    if not res.reproduced:
+        say("[repro]  could not reproduce (test passed or the test run errored); stopping")
+        res.errors.append("not reproduced: " + out.strip()[-300:])
+        res.seconds = round(time.time() - t0, 2)
+        return res
+    say("[repro]  regression test FAILS as expected (incident reproduced)")
 
     messages = [{"role": "user", "content": build_prompt(project, cls)}]
     for attempt in range(1, max_attempts + 1):
@@ -106,10 +112,14 @@ def investigate(project: Path, backend, max_attempts: int = 3, say=print, keep: 
         text, usage = backend.complete(SYSTEM, messages)
         res.tokens_in += usage.get("input_tokens", 0)
         res.tokens_out += usage.get("output_tokens", 0)
+        if usage.get("stop_reason") in ("max_tokens", "refusal"):
+            res.errors.append(f"attempt {attempt}: stop_reason {usage['stop_reason']}")
+        # Replay the assistant turn exactly as returned (thinking blocks included); never send it empty.
+        asst = getattr(backend, "last_content", None) or text or "(empty reply)"
         try:
             plan = parse_reply(text)
         except Exception as e:  # malformed reply: tell the model and retry
-            messages += [{"role": "assistant", "content": text}, {"role": "user", "content": f"Your reply was not valid JSON ({e}). Reply with only the JSON object."}]
+            messages += [{"role": "assistant", "content": asst}, {"role": "user", "content": f"Your reply was not valid JSON ({e}). Reply with only the JSON object."}]
             res.errors.append(f"attempt {attempt}: bad JSON")
             continue
         res.root_cause = plan.get("root_cause", "")
@@ -127,16 +137,16 @@ def investigate(project: Path, backend, max_attempts: int = 3, say=print, keep: 
         errs, diff = sandbox.apply_edits(work, edits)
         if errs:
             res.errors += [f"attempt {attempt}: {e}" for e in errs]
-            messages += [{"role": "assistant", "content": text}, {"role": "user", "content": "Your edits could not be applied:\n" + "\n".join(errs) + "\nSend corrected JSON."}]
+            messages += [{"role": "assistant", "content": asst}, {"role": "user", "content": "Your edits could not be applied:\n" + "\n".join(errs) + "\nSend corrected JSON."}]
             say("[patch]  edits rejected: " + "; ".join(errs))
             continue
         ok, out = sandbox.run_tests(work)
         res.diff, res.test_after, res.workdir = diff, out, work
         say(f"[verify] regression test {'PASSES' if ok else 'still FAILS'}")
-        if ok:
-            res.verified = True
+        if ok and " passed" in out:
+            res.verified = res.reproduced  # red before (gated above) and green after
             break
-        messages += [{"role": "assistant", "content": text}, {"role": "user", "content": "The fix was applied but the regression test still fails:\n" + out[-1800:] + "\nRe-diagnose and send corrected JSON (edits apply to the ORIGINAL source)."}]
+        messages += [{"role": "assistant", "content": asst}, {"role": "user", "content": "The fix was applied but the regression test still fails:\n" + out[-1800:] + "\nRe-diagnose and send corrected JSON (edits apply to the ORIGINAL source)."}]
     res.seconds = round(time.time() - t0, 2)
     return res
 

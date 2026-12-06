@@ -22,10 +22,16 @@ def apply_edits(root: Path, edits: list[dict]) -> tuple[list[str], str]:
     """Apply exact search/replace edits. Returns (errors, unified diff). Only src/ may change."""
     errors: list[str] = []
     diffs: list[str] = []
+    root_real = root.resolve()
+    src_real = (root / "src").resolve()
     for e in edits:
-        rel = str(e.get("file", "")).lstrip("/")
-        path = (root / rel).resolve()
-        if not rel.startswith("src/") or root.resolve() not in path.parents:
+        rel = str(e.get("file", ""))
+        target = root / rel
+        path = target.resolve()
+        # The resolved path must lie inside <root>/src, src itself must not point outside the project,
+        # and no ".." or symlink is allowed on the way. Tests, logs and meta.json can never be edited.
+        if (Path(rel).is_absolute() or ".." in Path(rel).parts or target.is_symlink()
+                or root_real not in src_real.parents or src_real not in path.parents):
             errors.append(f"edit rejected: {rel!r} is outside src/")
             continue
         if not path.is_file():

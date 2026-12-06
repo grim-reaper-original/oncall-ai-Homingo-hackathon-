@@ -54,3 +54,63 @@ def test_watch_detects_repeated_error():
 
 def test_parse_reply_tolerates_prose_around_json():
     assert agent.parse_reply('Sure!\n{"edits": []}\nDone')["edits"] == []
+
+
+def _mini_project(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "a.py").write_text("x = 1\n")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "t.py").write_text("assert True\n")
+    (tmp_path / "meta.json").write_text("{}\n")
+    return tmp_path
+
+
+def test_path_traversal_out_of_src_is_rejected(tmp_path):
+    root = _mini_project(tmp_path)
+    for f in ["src/../tests/t.py", "src/../meta.json", "/src/a.py", str(root / "src" / "a.py"), "src/../../outside.py"]:
+        errs, _ = sandbox.apply_edits(root, [{"file": f, "search": "True", "replace": "False"}])
+        assert errs, f
+    assert (root / "tests" / "t.py").read_text() == "assert True\n"
+
+
+def test_edits_to_tests_are_rejected_even_through_a_symlink(tmp_path):
+    root = _mini_project(tmp_path)
+    errs, _ = sandbox.apply_edits(root, [{"file": "tests/t.py", "search": "True", "replace": "False"}])
+    assert errs
+    (root / "src" / "link.py").symlink_to(root / "tests" / "t.py")
+    errs, _ = sandbox.apply_edits(root, [{"file": "src/link.py", "search": "True", "replace": "False"}])
+    assert errs and (root / "tests" / "t.py").read_text() == "assert True\n"
+
+
+def test_not_reproduced_is_never_verified(tmp_path):
+    import shutil
+    from oncall import report
+    project = tmp_path / INCIDENTS[0].name
+    shutil.copytree(INCIDENTS[0], project)
+    fixes = json.loads(ORACLE.read_text())[project.name]
+    assert sandbox.apply_edits(project, fixes)[0] == []  # bug already fixed: the test cannot fail
+    res = agent.investigate(project, llm.OracleBackend(ORACLE, project.name), say=lambda *_: None)
+    assert res.reproduced is False and res.verified is False
+    assert "NOT REPRODUCED" in report.postmortem(res)
+
+
+def test_retry_history_never_sends_an_empty_assistant_turn():
+    project = INCIDENTS[0]
+    good = llm.OracleBackend(ORACLE, project.name)
+    seen = []
+
+    class Flaky(llm.Backend):
+        name = "flaky"
+        calls = 0
+
+        def complete(self, system, messages):
+            seen.append([dict(m) for m in messages])
+            self.calls += 1
+            if self.calls == 1:
+                return "", {"stop_reason": "max_tokens"}
+            return good.complete(system, messages)
+
+    res = agent.investigate(project, Flaky(), say=lambda *_: None)
+    assert res.verified and res.attempts == 2
+    assert all(m["content"] for m in seen[1] if m["role"] == "assistant")
+    assert any("stop_reason max_tokens" in e for e in res.errors)

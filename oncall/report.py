@@ -4,7 +4,12 @@ from .agent import Result
 
 
 def postmortem(res: Result, title: str = "") -> str:
-    status = "VERIFIED: regression test fails before the fix and passes after" if res.verified else "UNVERIFIED: no fix passed the regression test"
+    if not res.reproduced:
+        status = "NOT REPRODUCED: the regression test did not fail on the unfixed code, so no fix can be verified"
+    elif res.verified:
+        status = "VERIFIED: regression test fails before the fix and passes after"
+    else:
+        status = "UNVERIFIED: no fix passed the regression test"
     c = res.clusters[0] if res.clusters else None
     lines = [f"# Incident report: {title or res.project}", "", f"**Status:** {status}  ", f"**Confidence:** {res.confidence:.0%}  ",
              f"**Attempts:** {res.attempts}  **Time:** {res.seconds}s  **Backend:** {res.backend}", "", "## Impact"]

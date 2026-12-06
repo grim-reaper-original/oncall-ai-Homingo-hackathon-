@@ -29,23 +29,33 @@ class AnthropicBackend(Backend):
         self.name = f"anthropic:{self.model}"
 
     def complete(self, system, messages):
-        body = json.dumps({"model": self.model, "max_tokens": 2500, "system": system, "messages": messages}).encode()
+        # Thinking is on by default and counts against max_tokens, so leave room for it.
+        body = json.dumps({"model": self.model, "max_tokens": 16000, "system": system, "messages": messages}).encode()
         for attempt in range(4):
             req = urllib.request.Request(
                 "https://api.anthropic.com/v1/messages", data=body, method="POST",
                 headers={"x-api-key": self.key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
             )
             try:
-                with urllib.request.urlopen(req, timeout=120) as r:
+                with urllib.request.urlopen(req, timeout=600) as r:
                     data = json.load(r)
+                self.last_content = data["content"]  # replayed unchanged on retries (thinking blocks included)
+                usage = dict(data.get("usage", {}), stop_reason=data.get("stop_reason"))
                 text = "".join(b.get("text", "") for b in data["content"] if b.get("type") == "text")
-                return text, data.get("usage", {})
+                return text, usage
             except urllib.error.HTTPError as e:
                 if e.code in (429, 500, 502, 503, 529) and attempt < 3:
                     time.sleep(2 ** attempt * 2)
                     continue
-                raise SystemExit(f"Anthropic API error {e.code}: {e.read().decode()[:300]}")
-        raise SystemExit("Anthropic API: retries exhausted")
+                if e.code in (429, 500, 502, 503, 529):
+                    raise RuntimeError(f"Anthropic API error {e.code} after retries: {e.read().decode()[:300]}")
+                raise SystemExit(f"Anthropic API error {e.code}: {e.read().decode()[:300]}")  # bad key/model: stop
+            except (urllib.error.URLError, TimeoutError) as e:
+                if attempt < 3:
+                    time.sleep(2 ** attempt * 2)
+                    continue
+                raise RuntimeError(f"Anthropic API unreachable: {e}")
+        raise RuntimeError("Anthropic API: retries exhausted")
 
 
 class BaselineBackend(Backend):
