@@ -2,19 +2,20 @@
 
 Homingo Hackathon Edition 01 · Track: Automation · Statement **B3. The AI on-call engineer**
 
-When software breaks at 3 AM, a person wakes up, reads logs, traces the cause and ships a fix. `oncall` does that loop:
-it **triages** the log, **finds the root cause**, **proposes a fix as exact edits**, and **proves it worked** by turning a failing regression test green in a sandbox. Nothing touches your repo unless you pass `--apply`.
+When software breaks at 3 AM, a person wakes up, reads logs, traces the cause and ships a fix. `oncall` takes over the first part of that loop:
+it **tails the log**, **triages** the errors, names a **root cause**, and **proposes a sandbox-verified fix**: the regression test must fail on the unfixed code and pass with the fix, in a throwaway copy. The fix is applied to your repo only with `--apply`.
 
 ```
 python -m oncall investigate incidents/06_pool_exhausted
 ```
-Real output of the no-LLM baseline on that incident (the LLM backend continues from here with a diagnosis, a patch and a verify step):
+Real output of the no-LLM baseline (`--backend baseline`) on that incident. The LLM backend continues from the same point with a diagnosis, a patch and a verify step:
 ```
 [triage] 63 log events, 2 error/warning clusters
 [triage] top cluster: ERROR x13 :: svc.db.PoolExhausted: pool exhausted (N/N in use)
 [triage] traceback suspect: src/svc/db.py
 [repro]  regression test FAILS as expected (incident reproduced)
 [diagnose] attempt 1 via baseline
+[diagnose] root cause: (baseline: localisation only, no diagnosis)
 [patch]  no fix proposed
 ```
 Note the suspect is `db.py`, which is a symptom; the true cause is in `repo.py`.
@@ -23,8 +24,8 @@ Note the suspect is `db.py`, which is a symptom; the true cause is in `repo.py`.
 
 1. **Triage** (`oncall/logparse.py`): parse the log, normalise messages into signatures, cluster, rank by severity then count. Warning noise (slow queries, cache pressure) is ranked below real errors.
 2. **Context**: error clusters, the latest deploy diff (`changes.diff`), service source, and the failing regression test.
-3. **Diagnose** (`oncall/agent.py`, `oncall/llm.py`): the LLM returns a root cause plus search/replace edits. Edits are rejected unless they touch `src/` only and the search text matches exactly once.
-4. **Prove** (`oncall/sandbox.py`): edits are applied to a throwaway copy; the regression test must fail before and pass after. If it fails, the test output is fed back for up to 3 attempts.
+3. **Diagnose** (`oncall/agent.py`, `oncall/llm.py`): the LLM returns a root cause plus search/replace edits. An edit is rejected unless its resolved path is inside the project's `src/` (no `..`, no symlinks; tests, logs and `meta.json` are never editable) and its search text matches exactly once.
+4. **Prove** (`oncall/sandbox.py`): the regression test must fail on the unfixed code; if it does not, the run stops and the report says *not reproduced*. Edits are applied to a throwaway copy and the test must then pass. If it still fails, the test output is fed back for up to 3 attempts.
 5. **Report** (`oncall/report.py`): incident write-up with impact, root cause, diff and evidence.
 
 `oncall watch` tails a log and starts an investigation when one error signature repeats.
@@ -70,6 +71,12 @@ All numbers are in [`RESULTS.md`](RESULTS.md), generated from `results/*.json`.
 ## Tests
 
 `python -m pytest tests` checks the harness: every incident's visible test fails on the buggy code; a hand-written reference fix passes the visible test and the regression guards; edits outside `src/` (including `..` and symlinks) are rejected; an incident that does not reproduce is never verified; the no-diff ablation withholds the diff. The reference fixes (`tests/oracle_fixes.json`) only validate the harness and are never reported as results.
+
+## Who would use it
+
+- **Buyer:** small SaaS teams with no dedicated SRE, where the developers who wrote the code are also the ones on call.
+- **Built today:** a CLI that tails the log, triages it, and proposes a sandbox-verified fix; it is applied only with `--apply`.
+- **Next step (not built yet):** a GitHub Action or webhook that runs when an alert fires and opens a pull request containing the verified diff and the incident report, so the on-call engineer reviews a PR instead of starting from raw logs.
 
 ## Honest limits
 
