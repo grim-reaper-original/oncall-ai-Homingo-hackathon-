@@ -13,7 +13,7 @@ ORACLE = ROOT / "tests" / "oracle_fixes.json"
 
 
 @pytest.mark.parametrize("project", INCIDENTS, ids=lambda p: p.name)
-def test_incident_is_broken_then_oracle_fix_passes_visible_and_hidden(project):
+def test_incident_is_broken_then_oracle_fix_passes_visible_test_and_regression_guards(project):
     base = sandbox.copy_project(project)
     assert sandbox.run_tests(base)[0] is False, "visible test must fail on the buggy code"
     res = agent.investigate(project, llm.OracleBackend(ORACLE, project.name), say=lambda *_: None)
@@ -21,7 +21,7 @@ def test_incident_is_broken_then_oracle_fix_passes_visible_and_hidden(project):
     (res.workdir / "hidden").mkdir(exist_ok=True)
     for t in (project / "hidden").glob("*.py"):
         (res.workdir / "hidden" / t.name).write_text(t.read_text())
-    assert sandbox.run_tests(res.workdir, "hidden")[0], "reference fix must also satisfy hidden tests"
+    assert sandbox.run_tests(res.workdir, "hidden")[0], "reference fix must also pass the regression guards (hidden/)"
 
 
 def test_edits_outside_src_and_ambiguous_edits_are_rejected(tmp_path):
@@ -114,3 +114,25 @@ def test_retry_history_never_sends_an_empty_assistant_turn():
     assert res.verified and res.attempts == 2
     assert all(m["content"] for m in seen[1] if m["role"] == "assistant")
     assert any("stop_reason max_tokens" in e for e in res.errors)
+
+
+def test_no_diff_ablation_withholds_the_deploy_diff(monkeypatch):
+    project = INCIDENTS[0]
+    cls = logparse.clusters(logparse.parse((project / "logs" / "app.log").read_text()))
+    assert "deploy diff" in agent.build_prompt(project, cls)
+    monkeypatch.setenv("ONCALL_NO_DIFF", "1")
+    prompt = agent.build_prompt(project, cls)
+    assert "deploy diff" not in prompt and (project / "changes.diff").read_text().splitlines()[0] not in prompt
+
+
+def test_regression_guards_mostly_pass_on_unfixed_code():
+    """Documents a benchmark limit stated in the README: the guards detect fixes that break other behaviour,
+    not fixes that miss the bug (they already pass on the unfixed code in 5 of 8 incidents)."""
+    import shutil
+    passing = []
+    for project in INCIDENTS:
+        work = sandbox.copy_project(project)
+        shutil.copytree(project / "hidden", work / "hidden")
+        if sandbox.run_tests(work, "hidden")[0]:
+            passing.append(project.name[:2])
+    assert passing == ["03", "04", "06", "07", "08"]

@@ -31,30 +31,48 @@ Note the suspect is `db.py`, which is a symptom; the true cause is in `repo.py`.
 
 ## Benchmark
 
-`incidents/` holds 8 injected incidents, each a small service with realistic logs (noise and red herrings included), a deploy diff, a visible regression test, and **hidden** edge-case tests the agent never sees.
-Bugs: wrong units, empty input, missing field, naive/aware datetimes, off-by-one pagination, connection leak on error, env var type, timeout constant.
-One is deliberately misleading: in `06_pool_exhausted` the traceback ends in `db.py` but the bug is in `repo.py`.
+`incidents/` holds 8 synthetic incidents. Each is a small service with a noisy log (red herrings included), a deploy diff, a visible regression test that reproduces the incident, and **regression guards**: extra tests in the incident's `hidden/` directory that the agent never sees.
+Bugs, one per incident: a percentage used as a fraction, an average over an empty window, a missing optional field, a timeout constant in the wrong units, off-by-one pagination, a connection leak on error, naive vs aware datetimes, and an env var read as a string.
+In `06_pool_exhausted` the traceback ends in `db.py`, but the bug is in `repo.py`.
 
-Scored on: **localised** (named the true root-cause file), **verified** (regression test red to green), **hidden** (edge-case tests pass, which catches fixes that only silence the visible test).
+Scored on:
+- **localised**: named the true root-cause file;
+- **verified**: the regression test failed before the fix and passes after it (an incident that does not reproduce can never count as verified);
+- **regression guards**: run on verified fixes only; they check that the fix does not break other behaviour of the service.
+
+Rows:
+- **baseline**: log triage only, no LLM; it names the deepest traceback frame in `src/`.
+- **heuristic: last-deploy file**: blames the first file in the deploy diff, no LLM.
+- **heuristic: rollback**: reverse-applies the deploy diff with `patch -R` in a sandbox; a diff that does not reverse-apply cleanly counts as not fixed.
+- **anthropic**: the LLM agent with all context.
+- **anthropic (no deploy diff)**: the same agent with the deploy diff withheld (ablation).
 
 ```
 pip install pytest
-python bench.py --backend baseline     # no LLM
-export ANTHROPIC_API_KEY=...           # then:
-python bench.py --backend anthropic    # about 2 minutes
-python bench.py --table                # writes RESULTS.md
+python bench.py --backend baseline             # no LLM
+python bench.py --backend heuristic            # no LLM: last-deploy file and rollback
+export ANTHROPIC_API_KEY=...                   # then:
+python bench.py --backend anthropic
+python bench.py --backend anthropic --no-diff  # ablation: no deploy diff
+python bench.py --table                        # writes RESULTS.md from every results/*.json
 ```
+`--runs N` repeats every incident N times; counts are then out of 8 x N.
 
-Results are in [`RESULTS.md`](RESULTS.md) (generated from `results/*.json`). The **baseline** (log triage only, no LLM) localises 6/8 incidents and fixes 0/8, which is the gap the LLM closes.
-The two it misses are the ones with no traceback (timeout constant) and the misleading one (pool leak).
+All numbers are in [`RESULTS.md`](RESULTS.md), generated from `results/*.json`.
+
+## Benchmark limits
+
+- The incidents are synthetic and small: each service has one or two modules besides `server.py`. They are a smoke test, not a claim about real production systems.
+- The visible regression tests describe the expected behaviour (for example `test_coupon_is_optional`), which a real 3 AM incident would not come with.
+- The deploy diff names the root-cause file in 7 of 8 incidents (the *last-deploy file* row measures this), and reversing it fixes 2 of 8 (the *rollback* row). That is why the no-diff ablation and the heuristic rows exist: the LLM result should be read against them.
+- The regression guards already pass on the unfixed code in 5 of 8 incidents; they detect fixes that break other behaviour, not fixes that miss the bug.
 
 ## Tests
 
-`python -m pytest tests` checks the harness: every incident's visible test fails on the buggy code, and a hand-written reference fix passes both visible and hidden tests. The reference fixes (`tests/oracle_fixes.json`) are only used to validate the harness and are never reported as results.
+`python -m pytest tests` checks the harness: every incident's visible test fails on the buggy code; a hand-written reference fix passes the visible test and the regression guards; edits outside `src/` (including `..` and symlinks) are rejected; an incident that does not reproduce is never verified; the no-diff ablation withholds the diff. The reference fixes (`tests/oracle_fixes.json`) only validate the harness and are never reported as results.
 
 ## Honest limits
 
-- Eight small synthetic incidents are a smoke test, not a claim about real production systems.
 - It reads logs, a diff and source. Metrics, traces and multi-service causality are next.
 - Fixes are proposals verified against a regression test, so they are only as good as that test.
 

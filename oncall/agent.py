@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -64,9 +65,10 @@ def _tail_log(text: str, n: int = 60) -> str:
 def build_prompt(project: Path, cls) -> str:
     diff = (project / "changes.diff")
     log = (project / "logs" / "app.log").read_text()
-    return "\n\n".join([
-        "## Error clusters (ranked)\n" + logparse.summarise(cls),
-        "## Recent change (deploy diff)\n" + (diff.read_text() if diff.exists() else "(none provided)"),
+    sections = ["## Error clusters (ranked)\n" + logparse.summarise(cls)]
+    if os.environ.get("ONCALL_NO_DIFF") != "1":  # ablation: bench.py --no-diff withholds the deploy diff entirely
+        sections.append("## Recent change (deploy diff)\n" + (diff.read_text() if diff.exists() else "(none provided)"))
+    return "\n\n".join(sections + [
         "## Service source\n" + _read_tree(project, "src"),
         "## Failing regression test (reproduces the incident)\n" + _read_tree(project, "tests"),
         "## Log tail\n" + _tail_log(log),
@@ -109,7 +111,8 @@ def investigate(project: Path, backend, max_attempts: int = 3, say=print, keep: 
     for attempt in range(1, max_attempts + 1):
         res.attempts = attempt
         say(f"[diagnose] attempt {attempt} via {backend.name}")
-        text, usage = backend.complete(SYSTEM, messages)
+        system = SYSTEM.replace("the most recent deploy diff, ", "") if os.environ.get("ONCALL_NO_DIFF") == "1" else SYSTEM
+        text, usage = backend.complete(system, messages)
         res.tokens_in += usage.get("input_tokens", 0)
         res.tokens_out += usage.get("output_tokens", 0)
         if usage.get("stop_reason") in ("max_tokens", "refusal"):

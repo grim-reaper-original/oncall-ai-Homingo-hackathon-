@@ -9,6 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+# hidden/ holds the regression guards and meta.json the ground truth: neither is ever copied into the agent's sandbox.
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache", "hidden", "meta.json")
 
 

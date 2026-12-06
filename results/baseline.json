@@ -1,5 +1,6 @@
 {
   "backend": "baseline",
+  "runs": 1,
   "rows": [
     {
       "incident": "01_negative_totals",
@@ -9,12 +10,14 @@
       "truth_file": "src/svc/pricing.py",
       "reproduced": true,
       "verified": false,
-      "hidden_pass": false,
+      "guards_pass": false,
       "attempts": 1,
-      "seconds": 0.34,
+      "seconds": 0.16,
       "tokens_in": 0,
       "tokens_out": 0,
-      "root_cause": "(baseline: localisation only, no diagnosis)"
+      "root_cause": "(baseline: localisation only, no diagnosis)",
+      "errors": [],
+      "run": 1
     },
     {
       "incident": "02_empty_window_zero_div",
@@ -24,12 +27,14 @@
       "truth_file": "src/svc/metrics.py",
       "reproduced": true,
       "verified": false,
-      "hidden_pass": false,
+      "guards_pass": false,
       "attempts": 1,
-      "seconds": 0.33,
+      "seconds": 0.16,
       "tokens_in": 0,
       "tokens_out": 0,
-      "root_cause": "(baseline: localisation only, no diagnosis)"
+      "root_cause": "(baseline: localisation only, no diagnosis)",
+      "errors": [],
+      "run": 1
     },
     {
       "incident": "03_missing_coupon_keyerror",
@@ -39,12 +44,14 @@
       "truth_file": "src/svc/checkout.py",
       "reproduced": true,
       "verified": false,
-      "hidden_pass": false,
+      "guards_pass": false,
       "attempts": 1,
-      "seconds": 0.35,
+      "seconds": 0.17,
       "tokens_in": 0,
       "tokens_out": 0,
-      "root_cause": "(baseline: localisation only, no diagnosis)"
+      "root_cause": "(baseline: localisation only, no diagnosis)",
+      "errors": [],
+      "run": 1
     },
     {
       "incident": "04_inventory_timeout_units",
@@ -54,12 +61,14 @@
       "truth_file": "src/svc/clients.py",
       "reproduced": true,
       "verified": false,
-      "hidden_pass": false,
+      "guards_pass": false,
       "attempts": 1,
-      "seconds": 0.31,
+      "seconds": 0.16,
       "tokens_in": 0,
       "tokens_out": 0,
-      "root_cause": "(baseline: localisation only, no diagnosis)"
+      "root_cause": "(baseline: localisation only, no diagnosis)",
+      "errors": [],
+      "run": 1
     },
     {
       "incident": "05_last_page_missing",
@@ -69,12 +78,14 @@
       "truth_file": "src/svc/pagination.py",
       "reproduced": true,
       "verified": false,
-      "hidden_pass": false,
+      "guards_pass": false,
       "attempts": 1,
-      "seconds": 0.31,
+      "seconds": 0.16,
       "tokens_in": 0,
       "tokens_out": 0,
-      "root_cause": "(baseline: localisation only, no diagnosis)"
+      "root_cause": "(baseline: localisation only, no diagnosis)",
+      "errors": [],
+      "run": 1
     },
     {
       "incident": "06_pool_exhausted",
@@ -84,12 +95,14 @@
       "truth_file": "src/svc/repo.py",
       "reproduced": true,
       "verified": false,
-      "hidden_pass": false,
+      "guards_pass": false,
       "attempts": 1,
-      "seconds": 0.35,
+      "seconds": 0.16,
       "tokens_in": 0,
       "tokens_out": 0,
-      "root_cause": "(baseline: localisation only, no diagnosis)"
+      "root_cause": "(baseline: localisation only, no diagnosis)",
+      "errors": [],
+      "run": 1
     },
     {
       "incident": "07_naive_aware_datetime",
@@ -99,12 +112,14 @@
       "truth_file": "src/svc/auth.py",
       "reproduced": true,
       "verified": false,
-      "hidden_pass": false,
+      "guards_pass": false,
       "attempts": 1,
-      "seconds": 0.32,
+      "seconds": 0.16,
       "tokens_in": 0,
       "tokens_out": 0,
-      "root_cause": "(baseline: localisation only, no diagnosis)"
+      "root_cause": "(baseline: localisation only, no diagnosis)",
+      "errors": [],
+      "run": 1
     },
     {
       "incident": "08_max_workers_env",
@@ -114,12 +129,15 @@
       "truth_file": "src/svc/config.py",
       "reproduced": true,
       "verified": false,
-      "hidden_pass": false,
+      "guards_pass": false,
       "attempts": 1,
-      "seconds": 0.42,
+      "seconds": 0.16,
       "tokens_in": 0,
       "tokens_out": 0,
-      "root_cause": "(baseline: localisation only, no diagnosis)"
+      "root_cause": "(baseline: localisation only, no diagnosis)",
+      "errors": [],
+      "run": 1
     }
-  ]
+  ],
+  "wall_seconds": 1.3
 }
