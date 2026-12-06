@@ -1,4 +1,4 @@
-"""Benchmark: run the agent on every incident and score it on things the agent never sees.
+"""Benchmark: runs the agent on every incident and scores it with checks the agent never sees.
 
   python bench.py --backend baseline                   # no LLM: log triage only
   python bench.py --backend heuristic                  # no LLM: "last-deploy file" and "rollback" rows
@@ -7,8 +7,8 @@
   python bench.py --backend anthropic --runs 3         # repeat every incident 3 times
   python bench.py --table                              # merge results/*.json into RESULTS.md
 
-Regression guards are the tests in each incident's hidden/ directory. The agent never sees them. They check
-behaviour the visible test does not cover (other callers, edge cases); they are run only on a verified fix.
+Regression guards are the tests in each incident's hidden/ directory, run only on verified fixes; they check
+behaviour the visible test does not cover (other callers, edge cases).
 """
 from __future__ import annotations
 
@@ -153,7 +153,7 @@ def write(name: str, label: str, rows: list[dict], runs: int, wall: float | None
     OUT.mkdir(exist_ok=True)
     d = {"backend": label, "runs": runs, "rows": rows}
     if aux:
-        d["auxiliary_models"] = aux  # claudecode: models Claude Code used for its own small calls, not for the answers
+        d["auxiliary_models"] = aux  # models Claude Code used for its own calls, not for answers
     if wall is not None:
         d["wall_seconds"] = round(wall, 1)
     (OUT / f"{name}.json").write_text(json.dumps(d, indent=2) + "\n")
@@ -201,12 +201,12 @@ def main():
         for p in incidents():
             try:
                 r = score(p, be)
-            except Exception as e:  # one failed API call must not lose the other incidents
+            except Exception as e:  # a failed call records an error row and the run continues
                 r = error_row(p, e)
                 print(f"{p.name:<30} ERROR: {e}", flush=True)
             r["run"] = run
             rows.append(r)
-            label = be.name + suffix  # the claudecode label names the model only after its first reply
+            label = be.name + suffix  # the claudecode label gets the model name after the first reply
             show(r)
             write(name, label, rows, a.runs, aux=getattr(be, "aux_models", None))  # after every incident
     wall = time.time() - t0

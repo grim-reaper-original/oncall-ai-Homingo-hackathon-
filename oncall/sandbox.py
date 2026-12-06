@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-# hidden/ holds the regression guards and meta.json the ground truth: neither is ever copied into the agent's sandbox.
+# hidden/ (regression guards) and meta.json (ground truth) are never copied into the sandbox.
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache", "hidden", "meta.json")
 
 
@@ -29,8 +29,7 @@ def apply_edits(root: Path, edits: list[dict]) -> tuple[list[str], str]:
         rel = str(e.get("file", ""))
         target = root / rel
         path = target.resolve()
-        # The resolved path must lie inside <root>/src, src itself must not point outside the project,
-        # and no ".." or symlink is allowed on the way. Tests, logs and meta.json can never be edited.
+        # The resolved path must lie inside <root>/src (itself inside the project), with no ".." or symlink on the way.
         if (Path(rel).is_absolute() or ".." in Path(rel).parts or target.is_symlink()
                 or root_real not in src_real.parents or src_real not in path.parents):
             errors.append(f"edit rejected: {rel!r} is outside src/")

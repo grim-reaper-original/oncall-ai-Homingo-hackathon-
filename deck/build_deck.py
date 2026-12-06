@@ -1,5 +1,4 @@
-"""Builds deck/oncall-ai.pptx from results/*.json. Every number and every result statement on the slides is read
-from those files; re-run after each `python bench.py ...` run.
+"""Builds deck/oncall-ai.pptx; every number and result statement is read from results/*.json.
 
   python deck/build_deck.py
 """
@@ -12,7 +11,7 @@ from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
-import bench  # noqa: E402  (reuses the same result loading and counting as RESULTS.md)
+import bench  # noqa: E402  same result loading and counting as RESULTS.md
 
 INK, ACCENT, MUTED, BG = RGBColor(0x14, 0x1B, 0x2D), RGBColor(0xE8, 0x5D, 0x2A), RGBColor(0x5B, 0x65, 0x78), RGBColor(0xFA, 0xF7, 0xF2)
 
@@ -54,12 +53,12 @@ def table(s, rows, top=2.0, row_h=0.45):
 
 
 results = dict(bench.load_results())
-# The LLM rows come from whichever real backend has results: claudecode (Claude Code print mode) or anthropic (API key).
+# LLM rows come from claudecode results if present, otherwise anthropic.
 LLM = "claudecode" if any(k.startswith("claudecode") for k in results) else "anthropic"
 
 
 def model_of(backend_label):
-    """'anthropic:claude-x (no deploy diff)' or 'claudecode (claude-x) (no deploy diff)' -> 'claude-x'."""
+    """Extracts the model id, e.g. 'claudecode (claude-x) (no deploy diff)' -> 'claude-x'."""
     m = __import__("re").search(r"(claude-[\w.-]+)", backend_label)
     return m.group(1) if m else backend_label
 
@@ -71,22 +70,22 @@ def count(name, key):
 
 # ---- slides 1-3: what it is ----------------------------------------------------------------------------
 slide("The AI on-call engineer", [
-    "Tails the log, proposes a sandbox-verified fix.",
-    "The fix is applied to your repo only with \u2011\u2011apply.",
+    "Tails the log and proposes a sandbox-verified fix.",
+    "The fix is written to the repository only with \u2011\u2011apply.",
     "Homingo Hackathon Edition 01 · Automation · B3",
 ], "Aryan")
-slide("3 AM: the work is reading, not thinking", [
-    "A page fires. A human opens logs, metrics and the last deploy, and traces the cause.",
-    "Everything needed is already text: logs, diffs, code, past incidents.",
-    "Alert tools stop at the page. They do not propose a fix or check one.",
-    "oncall takes the next step: triage, root cause, a proposed patch, and proof that it works.",
+slide("First response to an incident is mostly reading", [
+    "When an alert fires, an engineer reads logs, metrics and the last deploy to trace the cause.",
+    "Most of that input is text: logs, diffs, code and past incidents.",
+    "Alerting tools stop at the alert and do not propose or check a fix.",
+    "oncall adds triage, a root cause, a proposed patch and a test-based check of that patch.",
 ], "The problem")
 slide("How it works", [
     "1. Watch and triage: tails the log, clusters errors into signatures, ranks by severity and count.",
     "2. Reproduce: the regression test must fail on the unfixed code, or the run stops as not reproduced.",
     "3. Diagnose: an LLM names the root cause and proposes exact search/replace edits, inside src/ only.",
     "4. Prove: edits run in a throwaway copy; the test must now pass. On failure the output is fed back (3 attempts).",
-    "5. Report: incident write-up with diff and evidence. Applied to your repo only with --apply.",
+    "5. Report: incident write-up with diff and evidence. Written to the repository only with --apply.",
 ], "Pipeline", size=20)
 
 # ---- slide 4: evidence, generated from results --------------------------------------------------------
@@ -110,7 +109,7 @@ note_lines = ["Bugs, one per incident: percentage used as a fraction, average ov
               "env var read as a string."]
 if "heuristic-last-deploy" in results and "heuristic-rollback" in results:
     note_lines.append(f"The deploy diff names the root-cause file in {count('heuristic-last-deploy', 'localised')} incidents and rolling it "
-                      f"back fixes {count('heuristic-rollback', 'verified')}, so the LLM rows should be read against those rows.")
+                      f"back fixes {count('heuristic-rollback', 'verified')}; the LLM rows should be read against these.")
 parts = []
 for name in (LLM, LLM + "-nodiff"):
     if name not in results:
@@ -143,7 +142,7 @@ def rows_06(name):
 
 
 def describe(rs, setting):
-    """One sentence about incident 06 under one setting, built only from the result rows."""
+    """One sentence on incident 06 for one setting, built from the result rows."""
     if not rs:
         return None
     n = len(rs)
@@ -169,16 +168,16 @@ if "baseline" in results:
 with_diff, no_diff = describe(rows_06(LLM), "With the deploy diff"), describe(rows_06(LLM + "-nodiff"), "Without the deploy diff")
 if with_diff:
     diff_names = any(x["localised"] for x in rows_06("heuristic-last-deploy"))
-    bullets.append(with_diff + (" The deploy diff itself touches repo.py, so with the diff this case is easy." if diff_names else ""))
+    bullets.append(with_diff + (" The deploy diff touches repo.py, which makes this case easier with the diff." if diff_names else ""))
 if no_diff:
     bullets.append(no_diff)
 nodiff_named = rows_06(LLM + "-nodiff") and all(x["predicted_file"] == TRUTH_06 for x in rows_06(LLM + "-nodiff"))
 if no_diff and nodiff_named:
-    title = "The hard case: the stack trace points at the wrong file"
-    bullets.append("Caveat: the same log also holds earlier SQL-error tracebacks through repo.py, so the evidence is there to read.")
+    title = "Incident 06: the stack trace points at the wrong file"
+    bullets.append("The same log also holds earlier SQL-error tracebacks through repo.py, so the right file is visible in the log.")
 else:
     title = "Incident 06: what the sandbox check catches"
-    bullets.append("Whatever the model claims, a fix is reported only if the test failed before it and passes after it, "
+    bullets.append("A fix is reported only if the test failed before it and passes after it, "
                    "in a throwaway copy; tests, logs and ground truth cannot be edited.")
 if not no_diff:
     warnings.append(f"results/{LLM}-nodiff.json is missing: slide 5 has no LLM result for incident 06")
@@ -191,7 +190,7 @@ slide("Company potential", [
     "Next step (not built): a GitHub Action or webhook that runs when an alert fires and opens a pull request "
     "with the verified diff and the incident report.",
     "Later: metrics and trace inputs, and memory of past incidents.",
-], "Why it could grow", size=20)
+], "Users and next steps", size=20)
 
 prs.save(ROOT / "deck" / "oncall-ai.pptx")
 print("deck written")

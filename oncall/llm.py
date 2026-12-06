@@ -1,5 +1,4 @@
-"""LLM backends. `anthropic` (Messages API key) and `claudecode` (Claude Code print mode on a subscription login)
-are the real ones; `baseline` and `oracle` exist for evaluation and testing."""
+"""LLM backends: `anthropic` and `claudecode` call a model; `baseline` and `oracle` are for evaluation and tests."""
 from __future__ import annotations
 
 import json
@@ -33,7 +32,7 @@ class AnthropicBackend(Backend):
         self.name = f"anthropic:{self.model}"
 
     def complete(self, system, messages):
-        # Thinking is on by default and counts against max_tokens, so leave room for it.
+        # max_tokens leaves room for thinking, which is on by default and counted against it.
         body = json.dumps({"model": self.model, "max_tokens": 16000, "system": system, "messages": messages}).encode()
         for attempt in range(4):
             req = urllib.request.Request(
@@ -99,9 +98,7 @@ def render_history(messages: list[dict]) -> str:
 
 
 class ClaudeCodeBackend(Backend):
-    """Runs `claude -p` (Claude Code print mode) on the user's own Claude login: no tools, no MCP servers, no
-    settings files, no slash commands, no saved session, from an empty temp directory, so the nested call can only
-    return text. Set ONCALL_CLAUDE_BIN if `claude` is not on PATH, ONCALL_MODEL to pick a model."""
+    """Runs `claude -p` with no tools, MCP servers, settings or session, from an empty temp dir; env ONCALL_CLAUDE_BIN, ONCALL_MODEL."""
     TRANSIENT = ("overloaded", "529", "500", "502", "503", "timed out", "ECONNRESET", "network")
     LIMIT = ("usage limit", "rate limit", "limit reached", "limit will reset", "out of extra usage")
 
@@ -147,8 +144,7 @@ class ClaudeCodeBackend(Backend):
                 continue
             raise RuntimeError(f"claude -p failed: {msg[:500]}")
         u = data.get("usage") or {}
-        # modelUsage also lists models Claude Code uses for its own small auxiliary calls. The reply comes from the
-        # model whose output tokens match the top-level usage; the label names that model only.
+        # The answering model is the one whose output tokens match the top-level usage; others are auxiliary.
         mu = data.get("modelUsage") or {}
         main = [m for m, v in mu.items() if v.get("outputTokens") == u.get("output_tokens")] or \
                sorted(mu, key=lambda m: -(mu[m].get("outputTokens") or 0))[:1]
