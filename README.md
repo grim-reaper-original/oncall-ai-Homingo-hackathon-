@@ -4,7 +4,7 @@ Homingo Hackathon Edition 01 · Track: Automation · Statement **B3. The AI on-c
 
 ## Overview
 
-`oncall` handles the first part of incident response. It tails a service log, triages the errors, names a root cause and proposes a fix, which it verifies in a throwaway copy of the project. The fix is written to the repository only with `--apply`.
+`oncall` handles the first part of incident response. It reads a service log (or follows it with `oncall watch`), triages the errors, names a root cause and proposes a fix, which it verifies in a throwaway copy of the project. The fix is written to the repository only with `--apply`.
 
 It is aimed at small SaaS teams with no dedicated SRE, where the developers who wrote the code are also on call. Opening the verified fix as a pull request when an alert fires is not built.
 
@@ -13,16 +13,49 @@ It is aimed at small SaaS teams with no dedicated SRE, where the developers who 
 ```
 python -m oncall investigate incidents/06_pool_exhausted
 ```
-Output of the no-LLM baseline (`--backend baseline`). The LLM backend continues from the same point with a diagnosis, a patch and a verify step.
-```
+Output of a fresh run without the deploy diff (`ONCALL_NO_DIFF=1 python -m oncall investigate incidents/06_pool_exhausted --backend cli`):
+````
 [triage] 63 log events, 2 error/warning clusters
 [triage] top cluster: ERROR x13 :: svc.db.PoolExhausted: pool exhausted (N/N in use)
 [triage] traceback suspect: src/svc/db.py
 [repro]  regression test FAILS as expected (incident reproduced)
-[diagnose] attempt 1 via baseline
-[diagnose] root cause: (baseline: localisation only, no diagnosis)
-[patch]  no fix proposed
+[diagnose] attempt 1 via cli
+[diagnose] root cause: run_query in src/svc/repo.py acquires a pooled connection but only releases it on the success path; when execute() raises (e.g. the 'syntax error near BAD' queries), pool.release() is skipped and the connection leaks. After 5 failed queries the pool is permanently at 5/5 and every later /orders request fails with PoolExhausted (503).
+[verify] regression test PASSES
+
+# Incident report: 06_pool_exhausted
+
+**Status:** VERIFIED: regression test fails before the fix and passes after  
+**Confidence:** 96%  
+**Attempts:** 1  **Time:** 4.42s  **Backend:** cli
+
+## Impact
+- Dominant error: `svc.db.PoolExhausted: pool exhausted (N/N in use)` x13 (traceback points at `src/svc/db.py`)
+
+## Root cause
+run_query in src/svc/repo.py acquires a pooled connection but only releases it on the success path; when execute() raises (e.g. the 'syntax error near BAD' queries), pool.release() is skipped and the connection leaks. After 5 failed queries the pool is permanently at 5/5 and every later /orders request fails with PoolExhausted (503).
+
+## Fix
+```diff
+--- a/src/svc/repo.py
++++ b/src/svc/repo.py
+@@ -9,6 +9,7 @@
+ 
+ def run_query(pool: Pool, sql: str):
+     conn = pool.acquire()
+-    result = execute(conn, sql)
+-    pool.release(conn)
+-    return result
++    try:
++        return execute(conn, sql)
++    finally:
++        pool.release(conn)
 ```
+
+## Evidence
+- Reproduced before fix: yes
+- After fix: `1 passed in 0.00s`
+````
 The suspect `db.py` is where the symptom appears; the bug is in `repo.py`.
 
 `oncall watch` tails a log and starts an investigation when one error signature repeats.
